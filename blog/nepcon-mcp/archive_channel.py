@@ -145,16 +145,17 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="stocks" content="{stocks_attr}">
+<meta name="traded" content="{traded_attr}">
 <title>{title}</title>
 <style>
   body {{ font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
          max-width: 800px; margin: 40px auto; padding: 0 16px; line-height: 1.75; color: #222; }}
   h1 {{ font-size: 1.5rem; margin-bottom: .2rem; }}
   .date {{ color: #888; font-size: .9rem; margin-top: 0; }}
-  .tags {{ margin: .4rem 0 0; }}
-  .tags .tag {{ display: inline-block; background: #eef2ff; color: #3730a3;
-               border-radius: 12px; padding: 2px 10px; margin: 2px 4px 2px 0; font-size: .82rem; }}
+  .stks {{ margin: .4rem 0 0; }}
+  .stk {{ display: inline-block; background: #eef2f6; color: #334155;
+         border: 1px solid #dbe3ea; border-radius: 4px; padding: 1px 8px;
+         margin: 2px 4px 2px 0; font-size: .82rem; }}
   hr {{ border: none; border-top: 1px solid #eee; margin: 1.2rem 0; }}
   img {{ max-width: 100%; height: auto; border-radius: 6px; display: block; margin: .6rem auto; }}
   p {{ margin: .5rem 0; }}
@@ -163,7 +164,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <body>
 <h1>{title}</h1>
 <p class="date">{date}</p>
-{tags_html}
+{stks_html}
 <hr>
 {body}
 </body>
@@ -171,16 +172,17 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 """
 
 
-def render_html(title: str, date: str, body_html: str, stocks=None) -> str:
-    stocks = stocks or []
-    stocks_attr = html.escape(",".join(stocks))
-    tags_html = ""
-    if stocks:
-        chips = "".join(f'<span class="tag">#{html.escape(s)}</span>' for s in stocks)
-        tags_html = f'<div class="tags">{chips}</div>'
+def render_html(title: str, date: str, body_html: str, traded=None) -> str:
+    """traded: 그날 실제 매매한 종목명 목록(차트 B/S 마커로 판독)"""
+    traded = traded or []
+    traded_attr = html.escape(",".join(traded))
+    stks_html = ""
+    if traded:
+        badges = "".join(f'<span class="stk">{html.escape(s)}</span>' for s in traded)
+        stks_html = f'<div class="stks">{badges}</div>'
     return HTML_TEMPLATE.format(
         title=html.escape(title), date=html.escape(date or ""),
-        body=body_html, stocks_attr=stocks_attr, tags_html=tags_html,
+        body=body_html, traded_attr=traded_attr, stks_html=stks_html,
     )
 
 
@@ -254,10 +256,20 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
   .author h2 {{ font-size: 1.25rem; border-bottom: 2px solid #333; padding-bottom: .3rem; }}
   .author h2 .cnt {{ color: #888; font-size: .9rem; font-weight: normal; }}
   ul {{ list-style: none; padding: 0; }}
-  li {{ padding: .35rem 0; border-bottom: 1px solid #eee; display: flex; gap: .6rem; }}
+  li {{ padding: .4rem 0; border-bottom: 1px solid #eee; display: flex; gap: .6rem; align-items: baseline; }}
   li .d {{ color: #999; font-size: .85rem; min-width: 6.5rem; flex-shrink: 0; }}
+  li .ti {{ flex: 1; }}
   li a {{ color: #1a56db; text-decoration: none; }}
   li a:hover {{ text-decoration: underline; }}
+  .stks {{ display: inline; }}
+  .stks .stk {{ display: inline-block; background: #eef2f6; color: #334155;
+               border: 1px solid #dbe3ea; border-radius: 4px; padding: 1px 7px;
+               margin-left: 5px; font-size: .75rem; cursor: pointer; white-space: nowrap; }}
+  .stks .stk:hover {{ background: #dbe3ea; }}
+  .active-tag {{ margin-bottom: 12px; font-size: .85rem; color: #cbd5e1; }}
+  .active-tag b {{ color: #fff; }}
+  .active-tag button {{ margin-left: 6px; background: #ef4444; color: #fff; border: none;
+                       border-radius: 6px; padding: 1px 7px; cursor: pointer; }}
   .empty {{ color: #aaa; padding: .5rem 0; display: none; }}
   @media (max-width: 640px) {{
     .wrap {{ flex-direction: column; }}
@@ -269,7 +281,8 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
 <div class="wrap">
   <aside class="side">
     <h1>📁 네프콘 아카이브</h1>
-    <input id="q" placeholder="🔍 제목 검색">
+    <input id="q" placeholder="🔍 제목·매매종목 검색">
+    <div class="active-tag" id="activeTag" style="display:none"></div>
     <nav id="nav">
       <a class="nav active" data-t="all">전체 <b>{total}</b></a>
 {navlinks}
@@ -283,6 +296,8 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
   const navs = [...document.querySelectorAll('.nav')];
   const secs = [...document.querySelectorAll('.author')];
   const q = document.getElementById('q');
+  const activeTagBox = document.getElementById('activeTag');
+  let tagFilter = "";   // 정확 종목 필터(종목 배지 클릭 시)
   function applyFilter() {{
     const v = q.value.trim().toLowerCase();
     const active = document.querySelector('.nav.active').dataset.t;
@@ -290,7 +305,10 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
       const onAuthor = (active === 'all' || s.id === active);
       let visible = 0;
       s.querySelectorAll('li').forEach(li => {{
-        const hit = !v || li.textContent.toLowerCase().includes(v);
+        const tags = (li.dataset.stocks || '');
+        const textHit = !v || li.textContent.toLowerCase().includes(v);
+        const tagHit = !tagFilter || tags.split(' ').includes(tagFilter);
+        const hit = textHit && tagHit;
         li.style.display = hit ? '' : 'none';
         if (hit) visible++;
       }});
@@ -311,6 +329,21 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
       window.scrollTo({{top: 0, behavior: 'smooth'}});
     }}
   }}));
+  function setTag(tag) {{
+    tagFilter = tag;
+    if (tag) {{
+      activeTagBox.style.display = '';
+      activeTagBox.innerHTML = '매매 종목: <b>' + tag + '</b><button id="clearTag">해제</button>';
+      document.getElementById('clearTag').onclick = () => setTag("");
+    }} else {{
+      activeTagBox.style.display = 'none';
+    }}
+    applyFilter();
+  }}
+  // 종목 배지 클릭 → 그 종목을 매매한 글만 필터
+  document.querySelectorAll('.stks .stk').forEach(el => {{
+    el.addEventListener('click', () => setTag(el.dataset.s));
+  }});
   q.addEventListener('input', applyFilter);
 </script>
 </body>
@@ -334,12 +367,14 @@ def build_index(out_root: Path):
             text = f.read_text(encoding="utf-8", errors="ignore")
             mt = re.search(r"<h1>(.*?)</h1>", text, re.S)
             md = re.search(r'<p class="date">(.*?)</p>', text, re.S)
+            ms = re.search(r'<meta name="traded" content="([^"]*)">', text)
             title = html.unescape(mt.group(1).strip()) if mt else f.stem
             date = html.unescape(md.group(1).strip()) if md else ""
+            traded = [html.unescape(x) for x in (ms.group(1).split(",") if ms else []) if x.strip()]
             sk = re.search(r"(\d{4}\.\d{2}\.\d{2})", date)
             sortkey = sk.group(1) if sk else "0000.00.00"
             rel = f"{quote(author_dir.name)}/html/{quote(f.name)}"
-            items.append((sortkey, title, date, rel))
+            items.append((sortkey, title, date, rel, traded))
         if not items:
             continue
         items.sort(key=lambda x: x[0], reverse=True)
@@ -347,11 +382,16 @@ def build_index(out_root: Path):
         n_authors += 1
         total += len(items)
         name = html.escape(author_dir.name)
-        lis = "\n".join(
-            f'    <li><span class="d">{html.escape(dt)}</span>'
-            f'<a href="{rel}">{html.escape(ti)}</a></li>'
-            for _, ti, dt, rel in items
-        )
+
+        def _li(ti, dt, rel, traded):
+            badges = "".join(
+                f'<span class="stk" data-s="{html.escape(s)}">{html.escape(s)}</span>'
+                for s in traded)
+            data = html.escape(" ".join(traded))
+            return (f'    <li data-stocks="{data}"><span class="d">{html.escape(dt)}</span>'
+                    f'<span class="ti"><a href="{rel}">{html.escape(ti)}</a>'
+                    f'<span class="stks">{badges}</span></span></li>')
+        lis = "\n".join(_li(ti, dt, rel, st) for _, ti, dt, rel, st in items)
         sections.append(
             f'<section class="author" id="{sec_id}">\n'
             f'  <h2>{name} <span class="cnt">({len(items)}개)</span></h2>\n'
