@@ -2,179 +2,351 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>제주 여행 지도 · 즐겨찾기 + 주변 추천</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>JEJU · 우리의 제주 지도</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --fav:#e8553d; --food:#f2a516; --play:#2f8fdb;
-    --bg:#faf8f4; --ink:#2a2a2a; --muted:#7a7468; --line:#e6e0d6;
+    --white:#fff;
+    --food:#ffc46b;
+    --play:#9fd8ff;
+    --glass:rgba(18,24,32,.42);
+    --glass-border:rgba(255,255,255,.18);
   }
-  *{box-sizing:border-box}
-  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;color:var(--ink);background:var(--bg);display:flex;height:100vh;overflow:hidden}
-  aside{width:360px;min-width:300px;height:100vh;overflow-y:auto;border-right:1px solid var(--line);background:#fff}
-  header{padding:20px 20px 12px;position:sticky;top:0;background:#fff;z-index:5;border-bottom:1px solid var(--line)}
-  h1{font-size:19px;margin:0 0 4px}
-  .sub{font-size:12.5px;color:var(--muted);margin:0 0 12px;line-height:1.5}
-  .filters{display:flex;gap:6px;flex-wrap:wrap}
-  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer;display:flex;align-items:center;gap:6px;user-select:none}
-  .chip .dot{width:9px;height:9px;border-radius:50%}
-  .chip.off{opacity:.4}
-  .group{padding:14px 20px;border-bottom:1px solid var(--line)}
-  .gtitle{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;cursor:pointer}
-  .gtitle .badge{font-size:11px;font-weight:600;color:#fff;background:var(--fav);border-radius:4px;padding:1px 6px}
-  .gaddr{font-size:11.5px;color:var(--muted);margin:3px 0 8px 0}
-  .item{display:flex;align-items:flex-start;gap:8px;padding:6px 8px;border-radius:8px;cursor:pointer}
-  .item:hover,.gtitle:hover{background:#f6f2ea}
-  .item .ic{font-size:14px;line-height:20px}
-  .item .nm{font-size:13.5px;font-weight:600}
-  .item .ds{font-size:12px;color:var(--muted);line-height:1.45}
-  .naver{font-size:11.5px;color:#03a94f;text-decoration:none;font-weight:600;white-space:nowrap}
-  #map{flex:1;height:100vh}
-  .pin{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
-  .pin span{transform:rotate(45deg);font-size:12px}
-  .pin.fav{width:32px;height:32px;background:var(--fav)} .pin.fav span{font-size:15px}
-  .pin.food{background:var(--food)} .pin.play{background:var(--play)}
-  .leaflet-popup-content{font-family:inherit;margin:12px 14px}
-  .pp-t{font-weight:700;font-size:14px;margin-bottom:2px}
-  .pp-k{font-size:11px;color:var(--muted);margin-bottom:6px}
-  .pp-d{font-size:12.5px;line-height:1.5;margin-bottom:8px}
-  .note{padding:14px 20px 24px;font-size:11.5px;color:var(--muted);line-height:1.6}
-  @media (max-width:760px){body{flex-direction:column-reverse}aside{width:100%;height:45vh}#map{height:55vh}}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:#1b2128;color:#fff;
+    font-family:"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;-webkit-font-smoothing:antialiased}
+
+  /* 배경 사진 */
+  .bg{position:fixed;inset:0;background:#2a3440 url("https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/%EB%8F%99%EB%85%98%EC%9D%98_%EB%B9%9B%EC%9D%84_%EB%B0%9B%EB%8A%94_%EC%84%B1%EC%82%B0%EC%9D%BC%EC%B6%9C%EB%B4%89.jpg/3840px-%EB%8F%99%EB%85%98%EC%9D%98_%EB%B9%9B%EC%9D%84_%EB%B0%9B%EB%8A%94_%EC%84%B1%EC%82%B0%EC%9D%BC%EC%B6%9C%EB%B4%89.jpg") center/cover no-repeat;
+    transform:scale(1.04);animation:drift 40s ease-in-out infinite alternate}
+  @keyframes drift{to{transform:scale(1.1) translate(-1%,-1%)}}
+  .shade{position:fixed;inset:0;background:
+    linear-gradient(180deg,rgba(10,14,20,.6) 0%,rgba(10,14,20,.28) 35%,rgba(10,14,20,.32) 65%,rgba(10,14,20,.65) 100%)}
+
+  /* 지도 SVG */
+  svg#map{position:fixed;inset:0;width:100%;height:100%;cursor:default}
+  .coast{fill:rgba(255,255,255,.07);stroke:rgba(255,255,255,.6);stroke-width:1.2;stroke-dasharray:2 5;stroke-linecap:round}
+  .route{fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;
+    filter:drop-shadow(0 1px 3px rgba(0,0,0,.35))}
+  .spoke{stroke:rgba(255,255,255,.85);stroke-width:1.2;stroke-dasharray:3 4;opacity:0;transition:opacity .4s}
+  .sc{transform:scale(var(--u,1))}
+  .fav circle.dot{fill:#fff;filter:drop-shadow(0 1px 4px rgba(0,0,0,.45))}
+  .fav .num{fill:#24303c;font-size:8.5px;font-weight:700;font-family:"Cormorant Garamond",serif;pointer-events:none}
+  .fav circle.halo{fill:none;stroke:#fff;stroke-width:1.2;opacity:0;transform-box:fill-box;transform-origin:center}
+  .fav{cursor:pointer}
+  .fav .pop{transition:transform .25s}
+  .fav:hover .pop{transform:scale(1.18)}
+  .fav.active circle.halo{animation:pulse 2s ease-out infinite}
+  @keyframes pulse{0%{transform:scale(1);opacity:.8}100%{transform:scale(2.2);opacity:0}}
+  .compact .label{display:none}
+  .fav.active .label{opacity:0}
+  .label{fill:#fff;font-size:17px;font-weight:500;letter-spacing:-.2px;paint-order:stroke;stroke:rgba(0,0,0,.28);stroke-width:3px;pointer-events:none}
+  .near{cursor:pointer;transition:opacity .35s}
+  .near circle{stroke:#fff;stroke-width:1.4}
+  .near.food circle{fill:var(--food)}
+  .near.play circle{fill:var(--play)}
+  .near .nlabel{fill:#fff;font-size:12.5px;font-weight:400;paint-order:stroke;stroke:rgba(0,0,0,.4);stroke-width:3px;opacity:0;transition:opacity .35s;pointer-events:none}
+  .near.show .nlabel{opacity:1}
+  .near:hover .nlabel{opacity:1}
+  .dim .fav:not(.active){opacity:.45}
+  .dim .near:not(.show){opacity:.15}
+  .hide-food .near.food,.hide-play .near.play{display:none}
+
+  /* 상단 타이틀 */
+  .title{position:fixed;left:clamp(20px,4vw,56px);top:clamp(20px,4vh,48px);pointer-events:none;text-shadow:0 2px 16px rgba(0,0,0,.35)}
+  .title .en{font-family:"Cormorant Garamond",serif;font-size:clamp(44px,7vw,92px);font-weight:500;letter-spacing:.18em;line-height:.9}
+  .title .ko{margin-top:10px;font-size:14px;font-weight:300;letter-spacing:.3em;opacity:.9}
+  .title .meta{margin-top:6px;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:17px;opacity:.75}
+
+  /* 필터 */
+  .filters{position:fixed;right:clamp(16px,3vw,40px);top:clamp(20px,4vh,48px);display:flex;gap:8px}
+  .chip{display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;font-size:12.5px;cursor:pointer;user-select:none;
+    background:var(--glass);border:1px solid var(--glass-border);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:opacity .2s}
+  .chip i{width:9px;height:9px;border-radius:50%;border:1.4px solid #fff}
+  .chip.off{opacity:.45}
+
+  /* 하단 코스 바 */
+  .course{position:fixed;left:0;right:0;bottom:0;padding:0 clamp(16px,4vw,56px) calc(18px + env(safe-area-inset-bottom));display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+  .course::-webkit-scrollbar{display:none}
+  .course button{flex:none;font:inherit;color:#fff;font-size:13px;padding:9px 14px;border-radius:12px;cursor:pointer;
+    background:var(--glass);border:1px solid var(--glass-border);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:background .2s}
+  .course button b{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:15px;margin-right:6px;opacity:.75}
+  .course button.on,.course button:hover{background:rgba(255,255,255,.22)}
+
+  /* 상세 카드 */
+  .card{position:fixed;right:clamp(16px,3vw,40px);top:50%;width:340px;max-height:72vh;overflow-y:auto;padding:24px 22px;border-radius:20px;
+    background:rgba(16,22,30,.5);border:1px solid var(--glass-border);backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2);
+    transform:translate(24px,-50%);opacity:0;pointer-events:none;transition:all .45s cubic-bezier(.2,.8,.2,1)}
+  .card.open{transform:translate(0,-50%);opacity:1;pointer-events:auto}
+  .card .close{position:absolute;right:14px;top:12px;font-size:20px;opacity:.6;cursor:pointer;background:none;border:0;color:#fff}
+  .card .kicker{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:15px;opacity:.7}
+  .card h2{font-size:22px;font-weight:700;margin:2px 0 4px;letter-spacing:-.3px}
+  .card .area{font-size:12.5px;opacity:.7;margin-bottom:14px}
+  .card .nv{display:inline-block;font-size:12px;color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.5);padding-bottom:1px}
+  .card hr{border:0;border-top:1px solid rgba(255,255,255,.15);margin:18px 0 6px}
+  .card .sub{font-size:11px;letter-spacing:.25em;opacity:.6;margin:12px 0 4px}
+  .pick{display:flex;gap:12px;padding:12px 8px;border-radius:12px;cursor:pointer;transition:background .2s}
+  .pick:hover{background:rgba(255,255,255,.1)}
+  .pick .d{flex:none;width:10px;height:10px;margin-top:6px;border-radius:50%;border:1.4px solid #fff}
+  .pick .n{font-size:14.5px;font-weight:500}
+  .pick .t{font-size:12.5px;opacity:.78;line-height:1.55;margin:3px 0 5px}
+
+  .credit{position:fixed;right:12px;bottom:4px;font-size:10px;opacity:.5}
+  .credit a{color:#fff}
+  .hint{position:fixed;left:50%;top:clamp(20px,4vh,48px);transform:translateX(-50%);font-size:12px;opacity:.7;letter-spacing:.05em;text-shadow:0 1px 6px rgba(0,0,0,.5);transition:opacity .4s}
+
+  @media (max-width:760px){
+    .filters{top:auto;bottom:calc(70px + env(safe-area-inset-bottom));right:16px}
+    .hint{display:none}
+    .card{left:12px;right:12px;width:auto;top:auto;bottom:calc(12px + env(safe-area-inset-bottom));max-height:50vh;transform:translateY(30px)}
+    .card.open{transform:translateY(0)}
+  }
 </style>
 </head>
 <body>
-<aside>
-  <header>
-    <h1>🍊 제주 여행 지도</h1>
-    <p class="sub">네이버 즐겨찾기 13곳과 주변 추천 39곳(장소마다 3곳)을 모았어요. 목록을 누르면 지도가 그 위치로 이동해요.</p>
-    <div class="filters">
-      <div class="chip" data-k="fav"><span class="dot" style="background:var(--fav)"></span>내 즐겨찾기</div>
-      <div class="chip" data-k="food"><span class="dot" style="background:var(--food)"></span>먹을거리</div>
-      <div class="chip" data-k="play"><span class="dot" style="background:var(--play)"></span>놀거리</div>
-    </div>
-  </header>
-  <div id="list"></div>
-  <div class="note">
-    ※ 핀 위치는 대략적인 좌표라 실제 위치와 조금 다를 수 있어요. 정확한 위치와 영업 정보는 <b>네이버 지도</b> 링크에서 확인하고, 마음에 드는 곳은 거기서 바로 저장하세요.<br>
-    ※ 추천 장소는 블로그와 여행 매체에서 자주 소개되는 곳을 기준으로 골랐어요. 인스타그램을 직접 조회하지는 못했어요.
-  </div>
+<div class="bg"></div>
+<div class="shade"></div>
+
+<svg id="map" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid meet" aria-label="제주 여행 지도">
+  <g id="world">
+    <path id="coast" class="coast" vector-effect="non-scaling-stroke"/>
+    <g id="spokes"></g>
+    <path id="route" class="route" vector-effect="non-scaling-stroke"/>
+    <g id="nears"></g>
+    <g id="favs"></g>
+  </g>
+</svg>
+
+<div class="title">
+  <div class="en">JEJU</div>
+  <div class="ko">우리의 제주 지도</div>
+  <div class="meta">13 favorites · 39 picks nearby</div>
+</div>
+<div class="hint" id="hint">하얀 점을 누르면 주변 추천이 펼쳐져요</div>
+
+<div class="filters">
+  <div class="chip" data-k="food"><i style="background:var(--food)"></i>먹을거리</div>
+  <div class="chip" data-k="play"><i style="background:var(--play)"></i>놀거리</div>
+</div>
+
+<nav class="course" id="course"></nav>
+
+<aside class="card" id="card">
+  <button class="close" id="close" aria-label="닫기">×</button>
+  <div id="cardBody"></div>
 </aside>
-<div id="map"></div>
+
+<div class="credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:%EB%8F%99%EB%85%98%EC%9D%98_%EB%B9%9B%EC%9D%84_%EB%B0%9B%EB%8A%94_%EC%84%B1%EC%82%B0%EC%9D%BC%EC%B6%9C%EB%B4%89.jpg" target="_blank">Hijun</a>, CC BY-SA 3.0 · 핀 위치는 대략적이에요</div>
 
 <script>
+// 코스 순서대로 정렬한 즐겨찾기 (lp: 라벨 위치 r/l/t/b)
 const DATA = [
-  { name:"산우정", cat:"한식", area:"제주시 연동", ll:[33.4885,126.4920], near:[
-    {t:"food", name:"흑돈가 본점", ll:[33.4800,126.4740], d:"노형동의 제주 흑돼지 대표 맛집이에요. 저녁에는 웨이팅이 있어요."},
-    {t:"play", name:"제주 드림타워 전망대", ll:[33.4855,126.4800], d:"38층에서 제주 시내와 바다 야경을 볼 수 있어요. 커플 야경 코스로 좋아요."},
-    {t:"play", name:"한라수목원", ll:[33.4700,126.4930], d:"시내에 있는 무료 수목원이에요. 가볍게 산책하기 좋아요."}
-  ]},
-  { name:"도민숯불가든 제주공항점", cat:"고기요리", area:"제주시 오라일동", ll:[33.4960,126.5010], near:[
-    {t:"play", name:"도두봉", ll:[33.5070,126.4670], d:"10분이면 오르는 작은 오름이에요. 정상에서 비행기 이착륙과 바다가 보여요."},
-    {t:"play", name:"이호테우해변 말등대", ll:[33.4980,126.4530], d:"빨간색과 흰색 말 모양 등대가 있는 노을 사진 명소예요."},
-    {t:"food", name:"순옥이네명가", ll:[33.5065,126.4655], d:"도두동의 전복물회와 전복뚝배기 맛집이에요."}
-  ]},
-  { name:"우진해장국", cat:"향토음식", area:"제주시 삼도이동", ll:[33.5113,126.5200], near:[
+  { name:"우진해장국", cat:"향토음식", area:"제주시 삼도이동", ll:[33.5113,126.5200], lp:"r", near:[
     {t:"food", name:"동문재래시장 야시장", ll:[33.5125,126.5285], d:"저녁에 열리는 야시장이에요. 흑돼지 꼬치, 전복김밥 등 먹거리가 많아요."},
     {t:"food", name:"자매국수", ll:[33.5143,126.5215], d:"제주 고기국수로 손꼽히는 집이에요. 웨이팅이 있어요."},
-    {t:"play", name:"용두암", ll:[33.5165,126.5120], d:"용 머리 모양 바위예요. 공항 근처라 첫날이나 마지막 날 들르기 좋아요."}
-  ]},
-  { name:"휴림", cat:"찜질방", area:"애월읍 광령리", ll:[33.4570,126.4370], near:[
+    {t:"play", name:"용두암", ll:[33.5165,126.5120], d:"용 머리 모양 바위예요. 공항 근처라 첫날이나 마지막 날 들르기 좋아요."}]},
+  { name:"도민숯불가든", full:"도민숯불가든 제주공항점", cat:"고기요리", area:"제주시 오라일동", ll:[33.4960,126.5010], lp:"r", near:[
+    {t:"play", name:"도두봉", ll:[33.5070,126.4670], d:"10분이면 오르는 작은 오름이에요. 정상에서 비행기 이착륙과 바다가 보여요."},
+    {t:"play", name:"이호테우해변 말등대", ll:[33.4980,126.4530], d:"빨간색과 흰색 말 모양 등대가 있는 노을 사진 명소예요."},
+    {t:"food", name:"순옥이네명가", ll:[33.5065,126.4655], d:"도두동의 전복물회와 전복뚝배기 맛집이에요."}]},
+  { name:"산우정", cat:"한식", area:"제주시 연동", ll:[33.4885,126.4920], lp:"l", near:[
+    {t:"food", name:"흑돈가 본점", ll:[33.4800,126.4740], d:"노형동의 제주 흑돼지 대표 맛집이에요. 저녁에는 웨이팅이 있어요."},
+    {t:"play", name:"제주 드림타워 전망대", ll:[33.4855,126.4800], d:"38층에서 제주 시내와 바다 야경을 볼 수 있어요. 커플 야경 코스로 좋아요."},
+    {t:"play", name:"한라수목원", ll:[33.4700,126.4930], d:"시내에 있는 무료 수목원이에요. 가볍게 산책하기 좋아요."}]},
+  { name:"휴림", cat:"찜질방", area:"애월읍 광령리", ll:[33.4570,126.4370], lp:"b", near:[
     {t:"play", name:"항파두리 항몽유적지", ll:[33.4460,126.4070], d:"계절마다 꽃밭이 예쁜 역사 유적지예요. 넓은 들판 사진을 찍기 좋아요."},
     {t:"play", name:"어승생악", ll:[33.3940,126.4900], d:"한라산 1100도로 입구의 짧은 탐방로예요. 왕복 약 1시간이면 겨울 설경을 볼 수 있어요."},
-    {t:"food", name:"숙성도 노형본점", ll:[33.4830,126.4820], d:"숙성 흑돼지로 유명한 인기 고깃집이에요. 원격 줄서기를 이용하세요."}
-  ]},
-  { name:"바리메오름 주차장", cat:"오름", area:"애월읍 상가리", ll:[33.4050,126.3880], near:[
-    {t:"play", name:"새별오름", ll:[33.3660,126.3570], d:"억새와 노을로 유명한 대표 오름이에요. 정상까지 약 20분이면 올라요."},
-    {t:"play", name:"아르떼뮤지엄 제주", ll:[33.3967,126.3450], d:"대형 미디어아트 전시관이에요. 비 오는 날 코스로 좋아요."},
-    {t:"play", name:"9.81 파크", ll:[33.3888,126.3667], d:"무동력 레이싱 테마파크예요. 커플끼리 기록 대결하기 좋아요."}
-  ]},
-  { name:"오늘은녹차한잔", cat:"카페", area:"표선면 성읍리", ll:[33.4000,126.7950], near:[
-    {t:"play", name:"성읍민속마을", ll:[33.3870,126.8020], d:"초가집과 돌담이 남아 있는 전통 마을이에요."},
-    {t:"play", name:"따라비오름", ll:[33.3680,126.7390], d:"'오름의 여왕'이라 불려요. 능선 곡선이 아름다워요."},
-    {t:"food", name:"가시식당", ll:[33.3570,126.7620], d:"가시리의 두루치기와 몸국 노포예요."}
-  ]},
-  { name:"길갈 팜 랜드", cat:"체험여행", area:"조천읍 교래리", ll:[33.4300,126.6650], near:[
-    {t:"play", name:"사려니숲길", ll:[33.4410,126.6290], d:"삼나무 숲길이에요. 겨울에도 걷기 좋은 힐링 코스예요."},
-    {t:"play", name:"에코랜드", ll:[33.4545,126.6680], d:"곶자왈 숲을 기차를 타고 둘러보는 테마파크예요."},
-    {t:"food", name:"성미가든", ll:[33.4335,126.6640], d:"교래리 토종닭 샤브샤브와 닭죽 코스로 유명해요."}
-  ]},
-  { name:"대한목장", cat:"카페", area:"남원읍 신례리", ll:[33.3120,126.6270], near:[
-    {t:"play", name:"휴애리 자연생활공원", ll:[33.3080,126.6340], d:"겨울에는 동백, 1월 말부터는 매화가 피는 정원이에요."},
-    {t:"play", name:"위미 동백나무군락지", ll:[33.2780,126.6600], d:"1월이 절정인 동백 터널이에요. 겨울 제주 사진 명소예요."},
-    {t:"food", name:"공천포식당", ll:[33.2700,126.6330], d:"바닷가 앞 물회와 전복죽 맛집이에요."}
-  ]},
-  { name:"메르씨모나미", cat:"소품샵", area:"애월읍 애월리", ll:[33.4630,126.3110], near:[
+    {t:"food", name:"숙성도 노형본점", ll:[33.4830,126.4820], d:"숙성 흑돼지로 유명한 인기 고깃집이에요. 원격 줄서기를 이용하세요."}]},
+  { name:"메르씨모나미", cat:"소품샵", area:"애월읍 애월리", ll:[33.4630,126.3110], lp:"l", near:[
     {t:"play", name:"한담해안산책로", ll:[33.4600,126.3110], d:"1.2km 해안 산책로예요. 애월 노을 명소예요."},
     {t:"play", name:"곽지해수욕장", ll:[33.4505,126.3045], d:"한담 산책로와 이어지는 에메랄드빛 해변이에요."},
-    {t:"food", name:"갈치바다 애월점", ll:[33.4610,126.3125], d:"한담해안산책로 앞의 오션뷰 갈치조림집이에요."}
-  ]},
-  { name:"베케", cat:"카페", area:"서귀포시 신효동", ll:[33.2690,126.6000], near:[
-    {t:"play", name:"쇠소깍", ll:[33.2520,126.6230], d:"민물과 바닷물이 만나는 계곡이에요. 투명카약이 유명해요."},
-    {t:"play", name:"서귀다원", ll:[33.2970,126.5870], d:"한라산을 배경으로 한 작은 녹차밭 찻집이에요."},
-    {t:"food", name:"서귀포매일올레시장", ll:[33.2500,126.5640], d:"회, 흑돼지 꼬치, 귤 등을 파는 서귀포 대표 시장이에요."}
-  ]},
-  { name:"무로이", cat:"카페", area:"안덕면 동광리", ll:[33.3050,126.3500], near:[
-    {t:"play", name:"오설록 티뮤지엄", ll:[33.3060,126.2895], d:"넓은 녹차밭과 녹차 디저트로 유명해요."},
-    {t:"play", name:"본태박물관", ll:[33.3003,126.3925], d:"안도 다다오가 설계한 건축이 볼거리인 박물관이에요."},
-    {t:"food", name:"춘심이네 본점", ll:[33.2565,126.3500], d:"통갈치구이와 조림으로 유명한 안덕 맛집이에요."}
-  ]},
-  { name:"블루보틀 제주 카페", cat:"카페", area:"구좌읍 송당리", ll:[33.4520,126.7790], near:[
-    {t:"play", name:"비자림", ll:[33.4900,126.8100], d:"천년 비자나무 숲이에요. 평탄한 길이라 산책하기 좋아요."},
-    {t:"play", name:"아부오름", ll:[33.4350,126.7680], d:"10분이면 올라 분화구 둘레를 걸을 수 있는 오름이에요."},
-    {t:"food", name:"스타벅스 더제주송당파크R", ll:[33.4605,126.7820], d:"제주에만 있는 메뉴와 정원 뷰로 유명한 매장이에요."}
-  ]},
-  { name:"제주도립김창열미술관", cat:"미술관", area:"한림읍 월림리 (저지)", ll:[33.3370,126.2650], near:[
+    {t:"food", name:"갈치바다 애월점", ll:[33.4610,126.3125], d:"한담해안산책로 앞의 오션뷰 갈치조림집이에요."}]},
+  { name:"바리메오름", full:"바리메오름 주차장", cat:"오름", area:"애월읍 상가리", ll:[33.4050,126.3880], lp:"r", near:[
+    {t:"play", name:"새별오름", ll:[33.3660,126.3570], d:"억새와 노을로 유명한 대표 오름이에요. 정상까지 약 20분이면 올라요."},
+    {t:"play", name:"아르떼뮤지엄 제주", ll:[33.3967,126.3450], d:"대형 미디어아트 전시관이에요. 비 오는 날 코스로 좋아요."},
+    {t:"play", name:"9.81 파크", ll:[33.3888,126.3667], d:"무동력 레이싱 테마파크예요. 커플끼리 기록 대결하기 좋아요."}]},
+  { name:"김창열미술관", full:"제주도립김창열미술관", cat:"미술관", area:"한림읍 월림리 (저지)", ll:[33.3370,126.2650], lp:"l", near:[
     {t:"food", name:"우호적무관심", ll:[33.3375,126.2660], d:"미술관 바로 옆의 유리창 정원 뷰 카페예요. 에그샌드위치와 당근주스가 인기예요."},
     {t:"play", name:"제주현대미술관", ll:[33.3383,126.2675], d:"같은 저지문화예술인마을 안에 있어서 함께 관람하기 좋아요."},
-    {t:"play", name:"환상숲곶자왈공원", ll:[33.3290,126.2550], d:"숲 해설을 들으며 걷는 곶자왈 숲길이에요."}
-  ]}
+    {t:"play", name:"환상숲곶자왈공원", ll:[33.3290,126.2550], d:"숲 해설을 들으며 걷는 곶자왈 숲길이에요."}]},
+  { name:"무로이", cat:"카페", area:"안덕면 동광리", ll:[33.3050,126.3500], lp:"b", near:[
+    {t:"play", name:"오설록 티뮤지엄", ll:[33.3060,126.2895], d:"넓은 녹차밭과 녹차 디저트로 유명해요."},
+    {t:"play", name:"본태박물관", ll:[33.3003,126.3925], d:"안도 다다오가 설계한 건축이 볼거리인 박물관이에요."},
+    {t:"food", name:"춘심이네 본점", ll:[33.2565,126.3500], d:"통갈치구이와 조림으로 유명한 안덕 맛집이에요."}]},
+  { name:"베케", cat:"카페", area:"서귀포시 신효동", ll:[33.2690,126.6000], lp:"b", near:[
+    {t:"play", name:"쇠소깍", ll:[33.2520,126.6230], d:"민물과 바닷물이 만나는 계곡이에요. 투명카약이 유명해요."},
+    {t:"play", name:"서귀다원", ll:[33.2970,126.5870], d:"한라산을 배경으로 한 작은 녹차밭 찻집이에요."},
+    {t:"food", name:"서귀포매일올레시장", ll:[33.2500,126.5640], d:"회, 흑돼지 꼬치, 귤 등을 파는 서귀포 대표 시장이에요."}]},
+  { name:"대한목장", cat:"카페", area:"남원읍 신례리", ll:[33.3120,126.6270], lp:"r", near:[
+    {t:"play", name:"휴애리 자연생활공원", ll:[33.3080,126.6340], d:"겨울에는 동백, 1월 말부터는 매화가 피는 정원이에요."},
+    {t:"play", name:"위미 동백나무군락지", ll:[33.2780,126.6600], d:"1월이 절정인 동백 터널이에요. 겨울 제주 사진 명소예요."},
+    {t:"food", name:"공천포식당", ll:[33.2700,126.6330], d:"바닷가 앞 물회와 전복죽 맛집이에요."}]},
+  { name:"오늘은녹차한잔", cat:"카페", area:"표선면 성읍리", ll:[33.4000,126.7950], lp:"r", near:[
+    {t:"play", name:"성읍민속마을", ll:[33.3870,126.8020], d:"초가집과 돌담이 남아 있는 전통 마을이에요."},
+    {t:"play", name:"따라비오름", ll:[33.3680,126.7390], d:"'오름의 여왕'이라 불려요. 능선 곡선이 아름다워요."},
+    {t:"food", name:"가시식당", ll:[33.3570,126.7620], d:"가시리의 두루치기와 몸국 노포예요."}]},
+  { name:"블루보틀 제주", full:"블루보틀 제주 카페", cat:"카페", area:"구좌읍 송당리", ll:[33.4520,126.7790], lp:"r", near:[
+    {t:"play", name:"비자림", ll:[33.4900,126.8100], d:"천년 비자나무 숲이에요. 평탄한 길이라 산책하기 좋아요."},
+    {t:"play", name:"아부오름", ll:[33.4350,126.7680], d:"10분이면 올라 분화구 둘레를 걸을 수 있는 오름이에요."},
+    {t:"food", name:"스타벅스 더제주송당파크R", ll:[33.4605,126.7820], d:"제주에만 있는 메뉴와 정원 뷰로 유명한 매장이에요."}]},
+  { name:"길갈 팜 랜드", cat:"체험여행", area:"조천읍 교래리", ll:[33.4300,126.6650], lp:"t", near:[
+    {t:"play", name:"사려니숲길", ll:[33.4410,126.6290], d:"삼나무 숲길이에요. 겨울에도 걷기 좋은 힐링 코스예요."},
+    {t:"play", name:"에코랜드", ll:[33.4545,126.6680], d:"곶자왈 숲을 기차를 타고 둘러보는 테마파크예요."},
+    {t:"food", name:"성미가든", ll:[33.4335,126.6640], d:"교래리 토종닭 샤브샤브와 닭죽 코스로 유명해요."}]}
 ];
 
-const ICON = {fav:"⭐", food:"🍴", play:"🎡"};
-const LABEL = {food:"먹을거리", play:"놀거리"};
+// 대략적인 제주 해안선
+const COAST = [[33.517,126.52],[33.533,126.58],[33.543,126.64],[33.556,126.71],[33.553,126.76],[33.545,126.81],[33.523,126.86],[33.50,126.90],
+  [33.468,126.935],[33.455,126.945],[33.43,126.925],[33.40,126.895],[33.365,126.87],[33.33,126.84],[33.305,126.79],[33.28,126.73],[33.268,126.68],
+  [33.255,126.62],[33.243,126.565],[33.238,126.51],[33.245,126.44],[33.237,126.38],[33.23,126.33],[33.213,126.30],[33.198,126.275],[33.215,126.245],
+  [33.225,126.21],[33.26,126.185],[33.30,126.16],[33.335,126.168],[33.365,126.19],[33.395,126.235],[33.41,126.265],[33.44,126.29],[33.465,126.325],
+  [33.48,126.37],[33.493,126.42],[33.502,126.46],[33.512,126.49]];
+
+// 위경도 → SVG 좌표
+const LON0=126.13, LAT1=33.585, COS=Math.cos(33.4*Math.PI/180), K=1951, OX=110, OY=95;
+const P = ([lat,lon]) => [OX+(lon-LON0)*COS*K, OY+(LAT1-lat)*K];
+const NS="http://www.w3.org/2000/svg";
+const el=(tag,attrs={},parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent&&parent.appendChild(e);return e;};
 const naver = n => "https://map.naver.com/p/search/" + encodeURIComponent("제주 " + n);
 
-const map = L.map("map",{zoomControl:true}).setView([33.38,126.55],10);
-L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{
-  maxZoom:19, subdomains:"abcd",
-  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-}).addTo(map);
+// Catmull-Rom → 베지어 곡선
+function smooth(pts,closed){
+  const n=pts.length, g=i=>closed?pts[(i+n)%n]:pts[Math.max(0,Math.min(n-1,i))];
+  let d=`M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for(let i=0;i<(closed?n:n-1);i++){
+    const p0=g(i-1),p1=g(i),p2=g(i+1),p3=g(i+2);
+    const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6], c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];
+    d+=` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  return d+(closed?"Z":"");
+}
 
-const layers = {fav:L.layerGroup().addTo(map), food:L.layerGroup().addTo(map), play:L.layerGroup().addTo(map), line:L.layerGroup().addTo(map)};
-const mk = (t)=>L.divIcon({className:"",html:`<div class="pin ${t}"><span>${ICON[t]}</span></div>`,iconSize:t==="fav"?[32,32]:[26,26],iconAnchor:t==="fav"?[16,32]:[13,26],popupAnchor:[0,-28]});
-const popup = (p,kind,parent)=>`<div class="pp-t">${p.name}</div><div class="pp-k">${kind}${parent?` · ${parent} 근처`:""}</div>${p.d?`<div class="pp-d">${p.d}</div>`:""}<a class="naver" href="${naver(p.name)}" target="_blank">네이버 지도에서 보기 →</a>`;
+const svg=document.getElementById("map");
+document.getElementById("coast").setAttribute("d",smooth(COAST.map(P),true));
+const route=document.getElementById("route");
+route.setAttribute("d",smooth(DATA.map(f=>P(f.ll)),false));
+const L=route.getTotalLength();
+route.style.strokeDasharray=L; route.style.strokeDashoffset=L;
+requestAnimationFrame(()=>{route.style.transition="stroke-dashoffset 3.2s cubic-bezier(.6,.1,.3,1)";route.style.strokeDashoffset=0;});
 
-const list = document.getElementById("list");
-const all = [];
-DATA.forEach(f=>{
-  const fm = L.marker(f.ll,{icon:mk("fav"),zIndexOffset:1000}).bindPopup(popup(f,`⭐ 내 즐겨찾기 · ${f.cat}`)).addTo(layers.fav);
-  all.push(f.ll);
-  const g = document.createElement("div"); g.className="group";
-  g.innerHTML = `<div class="gtitle"><span class="badge">즐겨찾기</span>${f.name}</div><div class="gaddr">${f.area} · ${f.cat}</div>`;
-  g.querySelector(".gtitle").onclick=()=>{map.flyTo(f.ll,13);fm.openPopup();};
+const gF=document.getElementById("favs"), gN=document.getElementById("nears"), gS=document.getElementById("spokes");
+const course=document.getElementById("course");
+DATA.forEach((f,i)=>{
+  const [x,y]=P(f.ll);
+  f.nodes=[]; f.spokes=[];
   f.near.forEach(n=>{
-    const m = L.marker(n.ll,{icon:mk(n.t)}).bindPopup(popup(n,`${ICON[n.t]} ${LABEL[n.t]}`,f.name)).addTo(layers[n.t]);
-    L.polyline([f.ll,n.ll],{color:n.t==="food"?"#f2a516":"#2f8fdb",weight:1.5,opacity:.55,dashArray:"4 5"}).addTo(layers.line);
-    all.push(n.ll);
-    const it = document.createElement("div"); it.className="item"; it.dataset.t=n.t;
-    it.innerHTML = `<div class="ic">${ICON[n.t]}</div><div style="flex:1"><div class="nm">${n.name}</div><div class="ds">${n.d}</div></div><a class="naver" href="${naver(n.name)}" target="_blank" onclick="event.stopPropagation()">N 지도</a>`;
-    it.onclick=()=>{map.flyTo(n.ll,14);m.openPopup();};
-    g.appendChild(it);
+    const [nx,ny]=P(n.ll);
+    f.spokes.push(el("line",{x1:x,y1:y,x2:nx,y2:ny,class:"spoke","vector-effect":"non-scaling-stroke"},gS));
+    const g=el("g",{class:`near ${n.t}`,transform:`translate(${nx},${ny})`},gN);
+    const sc=el("g",{class:"sc"},g);
+    el("circle",{r:4.5},sc);
+    const left=nx<x-2;
+    const t=el("text",{x:left?-8:8,y:4,"text-anchor":left?"end":"start",class:"nlabel"},sc); t.textContent=n.name;
+    g.addEventListener("click",e=>{e.stopPropagation();select(i);});
+    n.node=g; f.nodes.push(g);
   });
-  list.appendChild(g);
+  const g=el("g",{class:"fav",transform:`translate(${x},${y})`},gF);
+  const sc=el("g",{class:"sc"},g);
+  el("circle",{r:10,class:"halo"},sc);
+  const pop=el("g",{class:"pop"},sc);
+  el("circle",{r:9.5,class:"dot"},pop);
+  const num=el("text",{y:3,"text-anchor":"middle",class:"num"},pop); num.textContent=String(i+1).padStart(2,"0");
+  const off={r:[18,6,"start"],l:[-18,6,"end"],t:[0,-18,"middle"],b:[0,30,"middle"]}[f.lp];
+  const t=el("text",{x:off[0],y:off[1],"text-anchor":off[2],class:"label"},sc); t.textContent=f.name;
+  g.addEventListener("click",e=>{e.stopPropagation();select(i);});
+  f.g=g;
+  const b=document.createElement("button"); b.innerHTML=`<b>${String(i+1).padStart(2,"0")}</b>${f.name}`;
+  b.onclick=()=>select(i); course.appendChild(b); f.btn=b;
 });
-const fit=()=>{map.invalidateSize();map.fitBounds(all,{padding:[30,30]});};
-fit(); window.addEventListener("load",fit);
 
-document.querySelectorAll(".chip").forEach(c=>{
-  c.onclick=()=>{
-    const k=c.dataset.k; c.classList.toggle("off");
-    const on=!c.classList.contains("off");
-    on?map.addLayer(layers[k]):map.removeLayer(layers[k]);
-    if(k!=="fav") document.querySelectorAll(`.item[data-t="${k}"]`).forEach(e=>e.style.display=on?"":"none");
+// 화면 이동 (viewBox 애니메이션)
+const isMobile=()=>innerWidth<=760;
+const homeBox=()=>isMobile()?[95,150,1420,700]:[0,0,1600,1000];
+let HOME=homeBox(), vb=[...HOME], anim;
+function applyVB(){
+  svg.setAttribute("viewBox",vb.join(" "));
+  const s=Math.min(svg.clientWidth/vb[2], svg.clientHeight/vb[3]);
+  // 기본 화면(데스크톱 1600px) 기준 크기를 유지하도록 역보정
+  svg.style.setProperty("--u",(Math.min(1,s)>0?1/s:1)*(isMobile()?0.85:Math.min(1,s)));
+  svg.classList.toggle("compact", isMobile() && cur<0);
+}
+function tween(to,ms=900){
+  cancelAnimationFrame(anim); const from=[...vb], t0=performance.now();
+  const ease=t=>1-Math.pow(1-t,3);
+  const step=now=>{const k=ease(Math.min(1,(now-t0)/ms)); vb=from.map((v,i)=>v+(to[i]-v)*k);
+    applyVB(); if(k<1) anim=requestAnimationFrame(step);};
+  anim=requestAnimationFrame(step);
+}
+function frame(points){
+  const xs=points.map(p=>p[0]), ys=points.map(p=>p[1]);
+  const m=isMobile(), px=m?60:110, pr=m?60:170, py=m?30:80;
+  let x0=Math.min(...xs)-px,x1=Math.max(...xs)+pr,y0=Math.min(...ys)-py,y1=Math.max(...ys)+py;
+  let w=Math.max(x1-x0,m?150:420), h=Math.max(y1-y0,m?90:260);
+  const vw=innerWidth, vh=innerHeight, ar=vw/vh;
+  if(w/h<ar) w=h*ar; else h=w/ar;
+  const cx=(x0+x1)/2, cy=(y0+y1)/2;
+  let shiftX=0, shiftY=0;
+  if(vw>760) shiftX = w*(380/vw)/2;        // 오른쪽 카드만큼 왼쪽으로
+  else shiftY = h*0.27;                     // 하단 카드만큼 위로
+  return [cx-w/2+shiftX, cy-h/2+shiftY, w, h];
+}
+
+const card=document.getElementById("card"), body=document.getElementById("cardBody");
+let cur=-1;
+function select(i){
+  cur=i; const f=DATA[i];
+  svg.classList.add("dim");
+  DATA.forEach((d,j)=>{
+    d.g.classList.toggle("active",j===i); d.btn.classList.toggle("on",j===i);
+    d.nodes.forEach(n=>n.classList.toggle("show",j===i));
+    d.spokes.forEach(s=>s.style.opacity=j===i?1:0);
+  });
+  f.btn.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"});
+  tween(frame([f.ll,...f.near.map(n=>n.ll)].map(P)));
+  const sec=(t,title)=>{
+    const items=f.near.filter(n=>n.t===t); if(!items.length) return "";
+    return `<div class="sub">${title}</div>`+items.map(n=>`
+      <div class="pick" data-n="${n.name}"><span class="d" style="background:var(--${t})"></span>
+        <div><div class="n">${n.name}</div><div class="t">${n.d}</div>
+        <a class="nv" href="${naver(n.name)}" target="_blank" onclick="event.stopPropagation()">네이버 지도에서 보기</a></div></div>`).join("");
   };
+  body.innerHTML=`
+    <div class="kicker">No. ${String(i+1).padStart(2,"0")} · my favorite</div>
+    <h2>${f.full||f.name}</h2>
+    <div class="area">${f.area} · ${f.cat}</div>
+    <a class="nv" href="${naver(f.full||f.name)}" target="_blank">네이버 지도에서 보기</a>
+    <hr>${sec("food","먹을거리")}${sec("play","놀거리")}`;
+  body.querySelectorAll(".pick").forEach(p=>p.onclick=()=>{
+    const n=f.near.find(x=>x.name===p.dataset.n); const [x,y]=P(n.ll);
+    const w=vb[2]*.6,h=vb[3]*.6; tween([x-w/2+(innerWidth>760?w*(380/innerWidth)/2:0),y-h/2+(innerWidth>760?0:h*.22),w,h],700);
+  });
+  card.classList.add("open"); card.scrollTop=0;
+  history.replaceState(null,"","#"+(i+1));
+  document.getElementById("hint").style.opacity=0;
+}
+function reset(){
+  cur=-1; svg.classList.remove("dim"); card.classList.remove("open");
+  DATA.forEach(d=>{d.g.classList.remove("active");d.btn.classList.remove("on");
+    d.nodes.forEach(n=>n.classList.remove("show")); d.spokes.forEach(s=>s.style.opacity=0);});
+  tween(HOME);
+  history.replaceState(null,"",location.pathname);
+}
+svg.addEventListener("click",reset);
+document.getElementById("close").onclick=reset;
+addEventListener("keydown",e=>{
+  if(e.key==="Escape") reset();
+  if(e.key==="ArrowRight") select((cur+1)%DATA.length);
+  if(e.key==="ArrowLeft") select((cur-1+DATA.length)%DATA.length);
+});
+addEventListener("resize",()=>{ HOME=homeBox(); if(cur>=0) select(cur); else {vb=[...HOME]; applyVB();} });
+vb=[...HOME]; applyVB();
+const h=parseInt(location.hash.slice(1)); if(h>=1&&h<=DATA.length) setTimeout(()=>select(h-1),400);
+
+document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{
+  c.classList.toggle("off"); svg.classList.toggle("hide-"+c.dataset.k, c.classList.contains("off"));
 });
 </script>
 </body>
