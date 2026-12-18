@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>JEJU · 3박 4일 여행 일정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--food:#ffc46b;--play:#9fd8ff;--fish:#8ef0c8;--glass:rgba(16,22,30,.5);--line:rgba(255,255,255,.16)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;color:#fff;background:#1b2128;font-family:"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;-webkit-font-smoothing:antialiased}
+  .bg{position:fixed;inset:0;z-index:-2;background:#2a3440 url("https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/%EB%8F%99%EB%85%98%EC%9D%98_%EB%B9%9B%EC%9D%84_%EB%B0%9B%EB%8A%94_%EC%84%B1%EC%82%B0%EC%9D%BC%EC%B6%9C%EB%B4%89.jpg/3840px-%EB%8F%99%EB%85%98%EC%9D%98_%EB%B9%9B%EC%9D%84_%EB%B0%9B%EB%8A%94_%EC%84%B1%EC%82%B0%EC%9D%BC%EC%B6%9C%EB%B4%89.jpg") center/cover no-repeat}
+  .shade{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,14,20,.55),rgba(10,14,20,.72) 40%,rgba(10,14,20,.82))}
+  .wrap{max-width:860px;margin:0 auto;padding:clamp(28px,6vh,64px) clamp(16px,4vw,32px) 80px}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+  .back{color:#fff;text-decoration:none;font-size:13px;padding:9px 15px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .en{font-family:"Cormorant Garamond",serif;font-size:clamp(44px,8vw,84px);font-weight:500;letter-spacing:.18em;line-height:.9}
+  .ko{margin-top:10px;font-size:14px;font-weight:300;letter-spacing:.3em;opacity:.9}
+  .dates{margin-top:8px;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:19px;opacity:.8}
+
+  .card{margin-top:22px;padding:22px 22px;border-radius:20px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2)}
+  .card h3{font-size:15px;font-weight:700;margin-bottom:10px;letter-spacing:-.2px}
+  .card ul{list-style:none;display:grid;gap:7px}
+  .card li{font-size:13.5px;line-height:1.6;opacity:.9;padding-left:14px;position:relative}
+  .card li::before{content:"";position:absolute;left:0;top:.7em;width:5px;height:5px;border-radius:50%;background:#fff;opacity:.6}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+  .day{margin-top:34px}
+  .dhead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+  .dnum{font-family:"Cormorant Garamond",serif;font-size:44px;font-weight:500;line-height:1}
+  .dtitle{font-size:19px;font-weight:700;letter-spacing:-.3px}
+  .ddate{font-size:13px;opacity:.7}
+  .dmap{margin-left:auto;font-size:12px;color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.5)}
+
+  .tl{position:relative;padding:8px 22px 8px 22px;border-radius:20px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2)}
+  .row{display:grid;grid-template-columns:62px 18px 1fr;gap:10px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+  .row:last-child{border-bottom:0}
+  .time{font-family:"Cormorant Garamond",serif;font-size:17px;opacity:.85;padding-top:1px}
+  .dot{width:10px;height:10px;border-radius:50%;margin-top:7px;border:1.6px solid #fff;background:transparent}
+  .dot.food{background:var(--food)} .dot.play{background:var(--play)} .dot.fish{background:var(--fish)} .dot.move{background:#fff;opacity:.5}
+  .what{font-size:15px;font-weight:500;line-height:1.45}
+  .what .fav{font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:4px;background:#fff;color:#1d2731;margin-left:6px;vertical-align:2px}
+  .what .new{font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:4px;border:1px solid rgba(255,255,255,.6);margin-left:6px;vertical-align:2px}
+  .desc{font-size:12.8px;opacity:.75;line-height:1.55;margin-top:3px}
+  .note{margin-top:10px;font-size:12.5px;line-height:1.6;opacity:.85;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.08);border-left:2px solid rgba(255,255,255,.6)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px;font-size:12px;opacity:.85}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .legend i{width:9px;height:9px;border-radius:50%;border:1.4px solid #fff}
+  footer{margin-top:40px;font-size:11px;opacity:.55;line-height:1.7}
+  footer a{color:#fff}
+  @media (max-width:640px){.grid2{grid-template-columns:1fr}.row{grid-template-columns:50px 14px 1fr;gap:8px}.dmap{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<div class="bg"></div><div class="shade"></div>
+<main class="wrap">
+  <div class="top">
+    <div>
+      <div class="en">JEJU</div>
+      <div class="ko">3박 4일 여행 일정</div>
+      <div class="dates">Dec 30 — Jan 2 · 서귀포 3박 · 차 없이</div>
+    </div>
+    <a class="back" href="./">← 지도로 돌아가기</a>
+  </div>
+
+  <div class="legend">
+    <span><i style="background:var(--food)"></i>먹을거리</span>
+    <span><i style="background:var(--play)"></i>놀거리</span>
+    <span><i style="background:var(--fish)"></i>낚시</span>
+    <span><i style="background:#fff;opacity:.5"></i>이동·휴식</span>
+    <span><b style="font-size:10.5px;background:#fff;color:#1d2731;padding:0 5px;border-radius:3px">즐겨찾기</b>내 네이버 즐겨찾기</span>
+  </div>
+
+  <section class="card">
+    <h3>먼저 예약할 것</h3>
+    <ul>
+      <li><b>항공권</b>: 12/30 오전 출발, 1/2 저녁 7시 이후 귀국편을 추천해요. 연말연시라 가장 비싼 시기여서 표가 빠르게 없어져요.</li>
+      <li><b>숙소 3박</b>: 서귀포 구도심(천지동, 서귀동)을 추천해요. 올레시장, 폭포, 서귀포항까지 걸어가거나 택시로 5분이면 가요.</li>
+      <li><b>선상낚시 (1/1 오전, 5시간)</b>: 서귀포항에서 출항하는 곳으로, 장비를 빌려주고 기상 악화로 취소되면 환불되는 곳을 고르세요.</li>
+      <li><b>택시 투어 (12/31, 1/2)</b>: 연말에는 기사님 예약이 일찍 차요. 전날까지 예약하세요.</li>
+    </ul>
+  </section>
+
+  <!-- DAY 1 -->
+  <section class="day">
+    <div class="dhead"><span class="dnum">01</span><span class="dtitle">공항에서 서귀포로</span><span class="ddate">12/30 수</span><a class="dmap" href="./#14">지도에서 서귀포 보기 →</a></div>
+    <div class="tl">
+      <div class="row"><div class="time">11:00</div><i class="dot move"></i><div><div class="what">제주공항 도착</div></div></div>
+      <div class="row"><div class="time">11:30</div><i class="dot food"></i><div><div class="what">우진해장국<span class="fav">즐겨찾기</span></div><div class="desc">고사리 육개장이에요. 웨이팅이 있으니 도착하자마자 가세요.</div></div></div>
+      <div class="row"><div class="time">13:00</div><i class="dot play"></i><div><div class="what">용두암</div><div class="desc">공항에서 10분 거리예요. 바다 보며 가볍게 산책하세요.</div></div></div>
+      <div class="row"><div class="time">14:00</div><i class="dot move"></i><div><div class="what">서귀포로 이동 → 체크인</div><div class="desc">공항 리무진 버스(600번)로 약 1시간 10~20분, 택시로 약 1시간 걸려요.</div></div></div>
+      <div class="row"><div class="time">16:00</div><i class="dot play"></i><div><div class="what">이중섭거리<span class="new">NEW</span></div><div class="desc">공방과 작은 카페 골목이에요. 올레시장으로 이어져요.</div></div></div>
+      <div class="row"><div class="time">16:45</div><i class="dot food"></i><div><div class="what">서귀포매일올레시장 · 우정회센타 꽁치김밥<span class="new">NEW</span></div><div class="desc">꽁치김밥, 귤, 흑돼지 꼬치로 간식 투어를 해요.</div></div></div>
+      <div class="row"><div class="time">18:30</div><i class="dot food"></i><div><div class="what">쌍둥이횟집<span class="new">NEW</span></div><div class="desc">곁들이 음식이 푸짐한 서귀포 대표 횟집이에요.</div></div></div>
+      <div class="row"><div class="time">20:00</div><i class="dot play"></i><div><div class="what">천지연폭포 야간 산책<span class="new">NEW</span></div><div class="desc">조명이 켜진 폭포 산책로예요. 숙소에서 가까워요.</div></div></div>
+    </div>
+  </section>
+
+  <!-- DAY 2 -->
+  <section class="day">
+    <div class="dhead"><span class="dnum">02</span><span class="dtitle">동쪽 동백길과 한 해의 마지막 노을</span><span class="ddate">12/31 목</span><a class="dmap" href="./#10">지도에서 대한목장 주변 보기 →</a></div>
+    <div class="tl">
+      <div class="row"><div class="time">10:00</div><i class="dot food"></i><div><div class="what">베케<span class="fav">즐겨찾기</span></div><div class="desc">정원이 아름다운 카페예요. 숙소에서 택시로 약 15분 걸려요.</div></div></div>
+      <div class="row"><div class="time">11:00</div><i class="dot play"></i><div><div class="what">쇠소깍</div><div class="desc">민물과 바다가 만나는 계곡이에요. 투명카약을 타볼 수 있어요.</div></div></div>
+      <div class="row"><div class="time">12:30</div><i class="dot food"></i><div><div class="what">공천포식당</div><div class="desc">바닷가 앞 물회와 전복죽 맛집이에요.</div></div></div>
+      <div class="row"><div class="time">14:00</div><i class="dot play"></i><div><div class="what">위미 동백나무군락지</div><div class="desc">1월이 절정인 동백 터널이에요. 겨울 제주 사진 명소예요.</div></div></div>
+      <div class="row"><div class="time">15:00</div><i class="dot food"></i><div><div class="what">대한목장<span class="fav">즐겨찾기</span></div><div class="desc">목장 카페에서 쉬어가세요. 근처 휴애리 동백정원을 함께 가도 좋아요.</div></div></div>
+      <div class="row"><div class="time">17:15</div><i class="dot play"></i><div><div class="what">새연교 · 새섬<span class="new">NEW</span></div><div class="desc">한 해의 마지막 노을이에요(일몰 약 17:35). 새섬 산책로를 한 바퀴 걸어보세요.</div></div></div>
+      <div class="row"><div class="time">18:30</div><i class="dot food"></i><div><div class="what">삼보식당<span class="new">NEW</span></div><div class="desc">전복뚝배기와 성게국이에요. 다음 날 새벽 출항이 있으니 든든하게 먹고 일찍 쉬세요.</div></div></div>
+    </div>
+    <div class="note">이날은 택시 투어(5~6시간)로 묶으면 편해요. 동백은 날씨가 흐려도 예뻐요.</div>
+  </section>
+
+  <!-- DAY 3 -->
+  <section class="day">
+    <div class="dhead"><span class="dnum">03</span><span class="dtitle">바다 위 새해 첫 일출과 선상낚시</span><span class="ddate">1/1 금</span><a class="dmap" href="./#14">지도에서 서귀포항 보기 →</a></div>
+    <div class="tl">
+      <div class="row"><div class="time">06:00</div><i class="dot move"></i><div><div class="what">서귀포항으로 이동</div><div class="desc">숙소에서 택시로 5~10분이에요. 출항 30분 전에 멀미약을 드세요.</div></div></div>
+      <div class="row"><div class="time">06:30</div><i class="dot fish"></i><div><div class="what">선상낚시 출항 (5시간)</div><div class="desc">07:40 무렵 <b>배 위에서 새해 첫 일출</b>을 봐요 🌅. 잡은 고기를 회로 떠주는 곳도 있어요.</div></div></div>
+      <div class="row"><div class="time">11:30</div><i class="dot move"></i><div><div class="what">귀항</div></div></div>
+      <div class="row"><div class="time">12:30</div><i class="dot food"></i><div><div class="what">네거리식당<span class="new">NEW</span></div><div class="desc">따끈한 갈치국으로 언 몸을 녹여요.</div></div></div>
+      <div class="row"><div class="time">13:30</div><i class="dot move"></i><div><div class="what">숙소에서 낮잠과 휴식</div></div></div>
+      <div class="row"><div class="time">16:00</div><i class="dot play"></i><div><div class="what">외돌개 · 황우지해안<span class="new">NEW</span></div><div class="desc">올레 7코스 시작 구간을 따라 바다 절벽을 산책해요.</div></div></div>
+      <div class="row"><div class="time">17:00</div><i class="dot play"></i><div><div class="what">정방폭포<span class="new">NEW</span></div><div class="desc">바다로 바로 떨어지는 폭포예요. 노을 무렵이 특히 예뻐요.</div></div></div>
+      <div class="row"><div class="time">18:30</div><i class="dot food"></i><div><div class="what">저녁: 잡은 고기 회 또는 올레시장 횟집</div><div class="desc">회를 떠왔다면 숙소에서 먹고, 아니면 시장 횟집에 가세요.</div></div></div>
+    </div>
+    <div class="note"><b>1월 1일은 쉬는 가게가 많아요.</b> 네거리식당 등 이날 갈 곳의 신정 영업 여부를 꼭 확인하세요.<br>
+    <b>낚시가 취소되면</b> 06:30에 정방폭포나 외돌개에서 일출을 보고, 오전에는 숙소에서 쉬세요. 비가 왔다면 엉또폭포에 물이 떨어지는 날이에요.</div>
+  </section>
+
+  <!-- DAY 4 -->
+  <section class="day">
+    <div class="dhead"><span class="dnum">04</span><span class="dtitle">서쪽으로 돌아 공항으로</span><span class="ddate">1/2 토</span><a class="dmap" href="./#15">지도에서 중문 보기 →</a></div>
+    <div class="tl">
+      <div class="row"><div class="time">08:30</div><i class="dot food"></i><div><div class="what">오는정김밥 포장<span class="new">NEW</span></div><div class="desc">전날 전화로 예약해두고 아침 겸 간식으로 챙기세요.</div></div></div>
+      <div class="row"><div class="time">09:30</div><i class="dot play"></i><div><div class="what">대포 주상절리<span class="new">NEW</span></div><div class="desc">체크아웃하고 택시 투어를 시작해요. 육각형 돌기둥 해안이에요.</div></div></div>
+      <div class="row"><div class="time">10:30</div><i class="dot play"></i><div><div class="what">카멜리아힐<span class="new">NEW</span></div><div class="desc">동백 수목원이에요. 1월이 가장 예뻐요.</div></div></div>
+      <div class="row"><div class="time">12:30</div><i class="dot food"></i><div><div class="what">춘심이네 본점</div><div class="desc">통갈치구이예요. 대안으로 숙성도 중문점도 있어요.</div></div></div>
+      <div class="row"><div class="time">14:00</div><i class="dot food"></i><div><div class="what">무로이<span class="fav">즐겨찾기</span></div><div class="desc">동광리의 카페예요.</div></div></div>
+      <div class="row"><div class="time">15:00</div><i class="dot play"></i><div><div class="what">오설록 티뮤지엄</div><div class="desc">녹차밭 산책과 녹차 디저트를 즐겨요.</div></div></div>
+      <div class="row"><div class="time">16:15</div><i class="dot play"></i><div><div class="what">제주도립김창열미술관 + 우호적무관심<span class="fav">즐겨찾기</span></div><div class="desc">미술관을 보고 바로 옆 카페에서 마지막 커피를 마셔요.</div></div></div>
+      <div class="row"><div class="time">18:00</div><i class="dot move"></i><div><div class="what">평화로로 공항 이동 (약 50분) → 출국</div><div class="desc">투어 택시에 짐을 싣고 다니다가 공항에서 내리면 편해요.</div></div></div>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h3>챙길 것</h3>
+      <ul>
+        <li>멀미약 (출항 30분 전에 복용)</li>
+        <li>방수 바람막이, 장갑, 핫팩 (새벽 바다는 영하에 가까워요)</li>
+        <li>편한 운동화 (올레길, 오름, 폭포 계단)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>이번에 빠진 즐겨찾기</h3>
+      <ul>
+        <li>제주시와 애월: 산우정, 도민숯불가든, 휴림, 메르씨모나미, 바리메오름</li>
+        <li>동쪽: 블루보틀 제주, 오늘은녹차한잔, 길갈 팜 랜드</li>
+        <li>서귀포에서 40분 넘게 걸려서 이번에는 뺐어요. <a href="./" style="color:#fff">지도</a>에서 볼 수 있어요.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    가게 영업시간, 휴무일, 위치는 방문 전에 네이버 지도에서 다시 확인하세요. 특히 연말연시는 달라질 수 있어요.<br>
+    Photo: <a href="https://commons.wikimedia.org/wiki/File:%EB%8F%99%EB%85%98%EC%9D%98_%EB%B9%9B%EC%9D%84_%EB%B0%9B%EB%8A%94_%EC%84%B1%EC%82%B0%EC%9D%BC%EC%B6%9C%EB%B4%89.jpg" target="_blank">Hijun</a>, CC BY-SA 3.0
+  </footer>
+</main>
+</body>
+</html>

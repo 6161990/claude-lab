@@ -42,6 +42,10 @@
   .fav.active circle.halo{animation:pulse 2s ease-out infinite}
   @keyframes pulse{0%{transform:scale(1);opacity:.8}100%{transform:scale(2.2);opacity:0}}
   .compact .label{display:none}
+  .fav.hub circle.dot{fill:#1f2a36;stroke:#fff;stroke-width:2.2}
+  .fav.hub .num{fill:#fff;font-size:10px}
+  .fav.hub .label{font-style:normal;letter-spacing:.04em}
+  .course button.hub{border-style:dashed}
   .fav.active .label{opacity:0}
   .label{fill:#fff;font-size:17px;font-weight:500;letter-spacing:-.2px;paint-order:stroke;stroke:rgba(0,0,0,.28);stroke-width:3px;pointer-events:none}
   .near{cursor:pointer;transition:opacity .35s}
@@ -67,6 +71,7 @@
     background:var(--glass);border:1px solid var(--glass-border);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:opacity .2s}
   .chip i{width:9px;height:9px;border-radius:50%;border:1.4px solid #fff}
   .chip.off{opacity:.45}
+  .chip.plan{color:#fff;text-decoration:none;font-weight:500;background:rgba(255,255,255,.2)}
 
   /* 하단 코스 바 */
   .course{position:fixed;left:0;right:0;bottom:0;padding:0 clamp(16px,4vw,56px) calc(18px + env(safe-area-inset-bottom));display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
@@ -123,11 +128,12 @@
 <div class="title">
   <div class="en">JEJU</div>
   <div class="ko">우리의 제주 지도</div>
-  <div class="meta">13 favorites · 39 picks nearby</div>
+  <div class="meta">13 favorites · 55 picks nearby</div>
 </div>
 <div class="hint" id="hint">하얀 점을 누르면 주변 추천이 펼쳐져요</div>
 
 <div class="filters">
+  <a class="chip plan" href="./itinerary.html">🗓 여행 일정 보기 →</a>
   <div class="chip" data-k="food"><i style="background:var(--food)"></i>먹을거리</div>
   <div class="chip" data-k="play"><i style="background:var(--play)"></i>놀거리</div>
 </div>
@@ -195,7 +201,25 @@ const DATA = [
   { name:"길갈 팜 랜드", cat:"체험여행", area:"조천읍 교래리", ll:[33.4300,126.6650], lp:"t", near:[
     {t:"play", name:"사려니숲길", ll:[33.4410,126.6290], d:"삼나무 숲길이에요. 겨울에도 걷기 좋은 힐링 코스예요."},
     {t:"play", name:"에코랜드", ll:[33.4545,126.6680], d:"곶자왈 숲을 기차를 타고 둘러보는 테마파크예요."},
-    {t:"food", name:"성미가든", ll:[33.4335,126.6640], d:"교래리 토종닭 샤브샤브와 닭죽 코스로 유명해요."}]}
+    {t:"food", name:"성미가든", ll:[33.4335,126.6640], d:"교래리 토종닭 샤브샤브와 닭죽 코스로 유명해요."}]},
+  { hub:true, name:"서귀포 구도심", full:"서귀포 구도심 · 숙소 권역", cat:"일정 추천", area:"서귀포시 천지동 · 서귀동", ll:[33.2478,126.5615], lp:"l", vw:150, vwm:70, near:[
+    {t:"play", name:"이중섭거리", ll:[33.2468,126.5638], d:"공방과 작은 카페가 모인 골목이에요. 올레시장과 이어져요."},
+    {t:"play", name:"천지연폭포", ll:[33.2469,126.5544], d:"밤에도 조명이 켜져 있어서 야간 산책 코스로 좋아요."},
+    {t:"play", name:"새연교 · 새섬", ll:[33.2393,126.5598], d:"새섬으로 이어지는 다리예요. 노을과 야경 명소예요."},
+    {t:"play", name:"외돌개", ll:[33.2396,126.5452], d:"바다 위에 솟은 기암이에요. 올레 7코스 시작점이에요."},
+    {t:"play", name:"황우지해안", ll:[33.2421,126.5503], d:"외돌개 옆, 바위로 둘러싸인 에메랄드빛 웅덩이예요."},
+    {t:"play", name:"정방폭포", ll:[33.2448,126.5717], d:"바다로 바로 떨어지는 폭포예요. 숙소에서 가까워요."},
+    {t:"play", name:"서귀포항 (낚시 출항)", ll:[33.2412,126.5655], d:"선상낚시 출항지예요. 숙소에서 택시로 5~10분 걸려요."},
+    {t:"food", name:"쌍둥이횟집", ll:[33.2494,126.5620], d:"곁들이 음식이 푸짐한 서귀포 대표 횟집이에요."},
+    {t:"food", name:"네거리식당", ll:[33.2461,126.5590], d:"갈치국과 갈치조림으로 유명한 노포예요."},
+    {t:"food", name:"삼보식당", ll:[33.2452,126.5612], d:"전복뚝배기와 성게국으로 유명한 천지동 식당이에요."},
+    {t:"food", name:"오는정김밥", ll:[33.2556,126.5653], d:"서귀포 명물 김밥이에요. 전화 예약이 필수예요."},
+    {t:"food", name:"우정회센타 꽁치김밥", ll:[33.2502,126.5641], d:"올레시장 안의 명물 꽁치김밥이에요."}]},
+  { hub:true, name:"중문", full:"중문 · 안덕 권역", cat:"일정 추천", area:"서귀포시 중문동 · 안덕면", ll:[33.2525,126.4125], lp:"t", near:[
+    {t:"play", name:"대포 주상절리", ll:[33.2378,126.4253], d:"육각형 돌기둥이 바다를 따라 늘어선 해안 절벽이에요."},
+    {t:"play", name:"카멜리아힐", ll:[33.2904,126.3690], d:"동백 수목원이에요. 1월이 가장 예뻐요."},
+    {t:"play", name:"엉또폭포", ll:[33.2686,126.4958], d:"비가 온 다음 날에만 물이 떨어지는 폭포예요. 비 오는 날 대안 코스예요."},
+    {t:"food", name:"숙성도 중문점", ll:[33.2540,126.4160], d:"숙성 흑돼지 인기 고깃집이에요. 원격 줄서기를 이용하세요."}]}
 ];
 
 // 대략적인 제주 해안선
@@ -227,7 +251,7 @@ function smooth(pts,closed){
 const svg=document.getElementById("map");
 document.getElementById("coast").setAttribute("d",smooth(COAST.map(P),true));
 const route=document.getElementById("route");
-route.setAttribute("d",smooth(DATA.map(f=>P(f.ll)),false));
+route.setAttribute("d",smooth(DATA.filter(f=>!f.hub).map(f=>P(f.ll)),false));
 const L=route.getTotalLength();
 route.style.strokeDasharray=L; route.style.strokeDashoffset=L;
 requestAnimationFrame(()=>{route.style.transition="stroke-dashoffset 3.2s cubic-bezier(.6,.1,.3,1)";route.style.strokeDashoffset=0;});
@@ -248,17 +272,17 @@ DATA.forEach((f,i)=>{
     g.addEventListener("click",e=>{e.stopPropagation();select(i);});
     n.node=g; f.nodes.push(g);
   });
-  const g=el("g",{class:"fav",transform:`translate(${x},${y})`},gF);
+  const g=el("g",{class:"fav"+(f.hub?" hub":""),transform:`translate(${x},${y})`},gF);
   const sc=el("g",{class:"sc"},g);
   el("circle",{r:10,class:"halo"},sc);
   const pop=el("g",{class:"pop"},sc);
   el("circle",{r:9.5,class:"dot"},pop);
-  const num=el("text",{y:3,"text-anchor":"middle",class:"num"},pop); num.textContent=String(i+1).padStart(2,"0");
+  const num=el("text",{y:3,"text-anchor":"middle",class:"num"},pop); num.textContent=f.hub?"S":String(i+1).padStart(2,"0");
   const off={r:[18,6,"start"],l:[-18,6,"end"],t:[0,-18,"middle"],b:[0,30,"middle"]}[f.lp];
   const t=el("text",{x:off[0],y:off[1],"text-anchor":off[2],class:"label"},sc); t.textContent=f.name;
   g.addEventListener("click",e=>{e.stopPropagation();select(i);});
   f.g=g;
-  const b=document.createElement("button"); b.innerHTML=`<b>${String(i+1).padStart(2,"0")}</b>${f.name}`;
+  const b=document.createElement("button"); if(f.hub) b.className="hub"; b.innerHTML=`<b>${f.hub?"S":String(i+1).padStart(2,"0")}</b>${f.name}`;
   b.onclick=()=>select(i); course.appendChild(b); f.btn=b;
 });
 
@@ -280,12 +304,13 @@ function tween(to,ms=900){
     applyVB(); if(k<1) anim=requestAnimationFrame(step);};
   anim=requestAnimationFrame(step);
 }
-function frame(points){
+function frame(points,f){
   const xs=points.map(p=>p[0]), ys=points.map(p=>p[1]);
   const m=isMobile(), px=m?60:110, pr=m?60:170, py=m?30:80;
   let x0=Math.min(...xs)-px,x1=Math.max(...xs)+pr,y0=Math.min(...ys)-py,y1=Math.max(...ys)+py;
   let w=Math.max(x1-x0,m?150:420), h=Math.max(y1-y0,m?90:260);
   const vw=innerWidth, vh=innerHeight, ar=vw/vh;
+  if(f&&(m?f.vwm:f.vw)){ w=m?f.vwm:f.vw; h=w*0.7; }
   if(w/h<ar) w=h*ar; else h=w/ar;
   const cx=(x0+x1)/2, cy=(y0+y1)/2;
   let shiftX=0, shiftY=0;
@@ -305,7 +330,7 @@ function select(i){
     d.spokes.forEach(s=>s.style.opacity=j===i?1:0);
   });
   f.btn.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"});
-  tween(frame([f.ll,...f.near.map(n=>n.ll)].map(P)));
+  tween(frame([f.ll,...f.near.map(n=>n.ll)].map(P),f));
   const sec=(t,title)=>{
     const items=f.near.filter(n=>n.t===t); if(!items.length) return "";
     return `<div class="sub">${title}</div>`+items.map(n=>`
@@ -314,7 +339,7 @@ function select(i){
         <a class="nv" href="${naver(n.name)}" target="_blank" onclick="event.stopPropagation()">네이버 지도에서 보기</a></div></div>`).join("");
   };
   body.innerHTML=`
-    <div class="kicker">No. ${String(i+1).padStart(2,"0")} · my favorite</div>
+    <div class="kicker">${f.hub?"Seogwipo picks · 일정 추천":"No. "+String(i+1).padStart(2,"0")+" · my favorite"}</div>
     <h2>${f.full||f.name}</h2>
     <div class="area">${f.area} · ${f.cat}</div>
     <a class="nv" href="${naver(f.full||f.name)}" target="_blank">네이버 지도에서 보기</a>
@@ -343,9 +368,10 @@ addEventListener("keydown",e=>{
 });
 addEventListener("resize",()=>{ HOME=homeBox(); if(cur>=0) select(cur); else {vb=[...HOME]; applyVB();} });
 vb=[...HOME]; applyVB();
-const h=parseInt(location.hash.slice(1)); if(h>=1&&h<=DATA.length) setTimeout(()=>select(h-1),400);
+const hs=location.hash.slice(1), h=parseInt(hs), hi=DATA.findIndex(d=>d.name===decodeURIComponent(hs));
+if(h>=1&&h<=DATA.length) setTimeout(()=>select(h-1),400); else if(hi>=0) setTimeout(()=>select(hi),400);
 
-document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{
+document.querySelectorAll(".chip[data-k]").forEach(c=>c.onclick=()=>{
   c.classList.toggle("off"); svg.classList.toggle("hide-"+c.dataset.k, c.classList.contains("off"));
 });
 </script>
