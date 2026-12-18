@@ -65,7 +65,7 @@
       <div class="ko">3박 4일 여행 일정</div>
       <div class="dates">Dec 30 — Jan 2 · 서귀포 3박 · 차 없이</div>
     </div>
-    <a class="back" href="./">← 지도로 돌아가기</a>
+    <a class="back" href="./" id="back">← 지도로 돌아가기</a>
   </div>
 
   <div class="legend">
@@ -173,5 +173,14 @@
     Photo: <a href="https://commons.wikimedia.org/wiki/File:%EB%8F%99%EB%85%98%EC%9D%98_%EB%B9%9B%EC%9D%84_%EB%B0%9B%EB%8A%94_%EC%84%B1%EC%82%B0%EC%9D%BC%EC%B6%9C%EB%B4%89.jpg" target="_blank">Hijun</a>, CC BY-SA 3.0
   </footer>
 </main>
+<script>
+// 지도에서 넘어왔으면 뒤로 가기로 직전 화면을 그대로 복원
+document.getElementById("back").addEventListener("click",e=>{
+  const r=document.referrer;
+  if(r && new URL(r).pathname.replace(/index\.html$/,"")===location.pathname.replace(/itinerary\.html$/,"") && history.length>1){
+    e.preventDefault(); history.back();
+  }
+});
+</script>
 </body>
 </html>

@@ -254,7 +254,10 @@ const route=document.getElementById("route");
 route.setAttribute("d",smooth(DATA.filter(f=>!f.hub).map(f=>P(f.ll)),false));
 const L=route.getTotalLength();
 route.style.strokeDasharray=L; route.style.strokeDashoffset=L;
-requestAnimationFrame(()=>{route.style.transition="stroke-dashoffset 3.2s cubic-bezier(.6,.1,.3,1)";route.style.strokeDashoffset=0;});
+// 경로 그리기 애니메이션은 처음 방문할 때만
+if(sessionStorage.getItem("jejuSeen")){ route.style.strokeDashoffset=0; }
+else{ sessionStorage.setItem("jejuSeen","1");
+  requestAnimationFrame(()=>{route.style.transition="stroke-dashoffset 3.2s cubic-bezier(.6,.1,.3,1)";route.style.strokeDashoffset=0;}); }
 
 const gF=document.getElementById("favs"), gN=document.getElementById("nears"), gS=document.getElementById("spokes");
 const course=document.getElementById("course");
