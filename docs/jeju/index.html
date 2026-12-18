@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>제주 여행 지도 · 즐겨찾기 + 주변 추천</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root{
+    --fav:#e8553d; --food:#f2a516; --play:#2f8fdb;
+    --bg:#faf8f4; --ink:#2a2a2a; --muted:#7a7468; --line:#e6e0d6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;color:var(--ink);background:var(--bg);display:flex;height:100vh;overflow:hidden}
+  aside{width:360px;min-width:300px;height:100vh;overflow-y:auto;border-right:1px solid var(--line);background:#fff}
+  header{padding:20px 20px 12px;position:sticky;top:0;background:#fff;z-index:5;border-bottom:1px solid var(--line)}
+  h1{font-size:19px;margin:0 0 4px}
+  .sub{font-size:12.5px;color:var(--muted);margin:0 0 12px;line-height:1.5}
+  .filters{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer;display:flex;align-items:center;gap:6px;user-select:none}
+  .chip .dot{width:9px;height:9px;border-radius:50%}
+  .chip.off{opacity:.4}
+  .group{padding:14px 20px;border-bottom:1px solid var(--line)}
+  .gtitle{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;cursor:pointer}
+  .gtitle .badge{font-size:11px;font-weight:600;color:#fff;background:var(--fav);border-radius:4px;padding:1px 6px}
+  .gaddr{font-size:11.5px;color:var(--muted);margin:3px 0 8px 0}
+  .item{display:flex;align-items:flex-start;gap:8px;padding:6px 8px;border-radius:8px;cursor:pointer}
+  .item:hover,.gtitle:hover{background:#f6f2ea}
+  .item .ic{font-size:14px;line-height:20px}
+  .item .nm{font-size:13.5px;font-weight:600}
+  .item .ds{font-size:12px;color:var(--muted);line-height:1.45}
+  .naver{font-size:11.5px;color:#03a94f;text-decoration:none;font-weight:600;white-space:nowrap}
+  #map{flex:1;height:100vh}
+  .pin{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
+  .pin span{transform:rotate(45deg);font-size:12px}
+  .pin.fav{width:32px;height:32px;background:var(--fav)} .pin.fav span{font-size:15px}
+  .pin.food{background:var(--food)} .pin.play{background:var(--play)}
+  .leaflet-popup-content{font-family:inherit;margin:12px 14px}
+  .pp-t{font-weight:700;font-size:14px;margin-bottom:2px}
+  .pp-k{font-size:11px;color:var(--muted);margin-bottom:6px}
+  .pp-d{font-size:12.5px;line-height:1.5;margin-bottom:8px}
+  .note{padding:14px 20px 24px;font-size:11.5px;color:var(--muted);line-height:1.6}
+  @media (max-width:760px){body{flex-direction:column-reverse}aside{width:100%;height:45vh}#map{height:55vh}}
+</style>
+</head>
+<body>
+<aside>
+  <header>
+    <h1>🍊 제주 여행 지도</h1>
+    <p class="sub">네이버 즐겨찾기 13곳과 주변 추천 39곳(장소마다 3곳)을 모았어요. 목록을 누르면 지도가 그 위치로 이동해요.</p>
+    <div class="filters">
+      <div class="chip" data-k="fav"><span class="dot" style="background:var(--fav)"></span>내 즐겨찾기</div>
+      <div class="chip" data-k="food"><span class="dot" style="background:var(--food)"></span>먹을거리</div>
+      <div class="chip" data-k="play"><span class="dot" style="background:var(--play)"></span>놀거리</div>
+    </div>
+  </header>
+  <div id="list"></div>
+  <div class="note">
+    ※ 핀 위치는 대략적인 좌표라 실제 위치와 조금 다를 수 있어요. 정확한 위치와 영업 정보는 <b>네이버 지도</b> 링크에서 확인하고, 마음에 드는 곳은 거기서 바로 저장하세요.<br>
+    ※ 추천 장소는 블로그와 여행 매체에서 자주 소개되는 곳을 기준으로 골랐어요. 인스타그램을 직접 조회하지는 못했어요.
+  </div>
+</aside>
+<div id="map"></div>
+
+<script>
+const DATA = [
+  { name:"산우정", cat:"한식", area:"제주시 연동", ll:[33.4885,126.4920], near:[
+    {t:"food", name:"흑돈가 본점", ll:[33.4800,126.4740], d:"노형동의 제주 흑돼지 대표 맛집이에요. 저녁에는 웨이팅이 있어요."},
+    {t:"play", name:"제주 드림타워 전망대", ll:[33.4855,126.4800], d:"38층에서 제주 시내와 바다 야경을 볼 수 있어요. 커플 야경 코스로 좋아요."},
+    {t:"play", name:"한라수목원", ll:[33.4700,126.4930], d:"시내에 있는 무료 수목원이에요. 가볍게 산책하기 좋아요."}
+  ]},
+  { name:"도민숯불가든 제주공항점", cat:"고기요리", area:"제주시 오라일동", ll:[33.4960,126.5010], near:[
+    {t:"play", name:"도두봉", ll:[33.5070,126.4670], d:"10분이면 오르는 작은 오름이에요. 정상에서 비행기 이착륙과 바다가 보여요."},
+    {t:"play", name:"이호테우해변 말등대", ll:[33.4980,126.4530], d:"빨간색과 흰색 말 모양 등대가 있는 노을 사진 명소예요."},
+    {t:"food", name:"순옥이네명가", ll:[33.5065,126.4655], d:"도두동의 전복물회와 전복뚝배기 맛집이에요."}
+  ]},
+  { name:"우진해장국", cat:"향토음식", area:"제주시 삼도이동", ll:[33.5113,126.5200], near:[
+    {t:"food", name:"동문재래시장 야시장", ll:[33.5125,126.5285], d:"저녁에 열리는 야시장이에요. 흑돼지 꼬치, 전복김밥 등 먹거리가 많아요."},
+    {t:"food", name:"자매국수", ll:[33.5143,126.5215], d:"제주 고기국수로 손꼽히는 집이에요. 웨이팅이 있어요."},
+    {t:"play", name:"용두암", ll:[33.5165,126.5120], d:"용 머리 모양 바위예요. 공항 근처라 첫날이나 마지막 날 들르기 좋아요."}
+  ]},
+  { name:"휴림", cat:"찜질방", area:"애월읍 광령리", ll:[33.4570,126.4370], near:[
+    {t:"play", name:"항파두리 항몽유적지", ll:[33.4460,126.4070], d:"계절마다 꽃밭이 예쁜 역사 유적지예요. 넓은 들판 사진을 찍기 좋아요."},
+    {t:"play", name:"어승생악", ll:[33.3940,126.4900], d:"한라산 1100도로 입구의 짧은 탐방로예요. 왕복 약 1시간이면 겨울 설경을 볼 수 있어요."},
+    {t:"food", name:"숙성도 노형본점", ll:[33.4830,126.4820], d:"숙성 흑돼지로 유명한 인기 고깃집이에요. 원격 줄서기를 이용하세요."}
+  ]},
+  { name:"바리메오름 주차장", cat:"오름", area:"애월읍 상가리", ll:[33.4050,126.3880], near:[
+    {t:"play", name:"새별오름", ll:[33.3660,126.3570], d:"억새와 노을로 유명한 대표 오름이에요. 정상까지 약 20분이면 올라요."},
+    {t:"play", name:"아르떼뮤지엄 제주", ll:[33.3967,126.3450], d:"대형 미디어아트 전시관이에요. 비 오는 날 코스로 좋아요."},
+    {t:"play", name:"9.81 파크", ll:[33.3888,126.3667], d:"무동력 레이싱 테마파크예요. 커플끼리 기록 대결하기 좋아요."}
+  ]},
+  { name:"오늘은녹차한잔", cat:"카페", area:"표선면 성읍리", ll:[33.4000,126.7950], near:[
+    {t:"play", name:"성읍민속마을", ll:[33.3870,126.8020], d:"초가집과 돌담이 남아 있는 전통 마을이에요."},
+    {t:"play", name:"따라비오름", ll:[33.3680,126.7390], d:"'오름의 여왕'이라 불려요. 능선 곡선이 아름다워요."},
+    {t:"food", name:"가시식당", ll:[33.3570,126.7620], d:"가시리의 두루치기와 몸국 노포예요."}
+  ]},
+  { name:"길갈 팜 랜드", cat:"체험여행", area:"조천읍 교래리", ll:[33.4300,126.6650], near:[
+    {t:"play", name:"사려니숲길", ll:[33.4410,126.6290], d:"삼나무 숲길이에요. 겨울에도 걷기 좋은 힐링 코스예요."},
+    {t:"play", name:"에코랜드", ll:[33.4545,126.6680], d:"곶자왈 숲을 기차를 타고 둘러보는 테마파크예요."},
+    {t:"food", name:"성미가든", ll:[33.4335,126.6640], d:"교래리 토종닭 샤브샤브와 닭죽 코스로 유명해요."}
+  ]},
+  { name:"대한목장", cat:"카페", area:"남원읍 신례리", ll:[33.3120,126.6270], near:[
+    {t:"play", name:"휴애리 자연생활공원", ll:[33.3080,126.6340], d:"겨울에는 동백, 1월 말부터는 매화가 피는 정원이에요."},
+    {t:"play", name:"위미 동백나무군락지", ll:[33.2780,126.6600], d:"1월이 절정인 동백 터널이에요. 겨울 제주 사진 명소예요."},
+    {t:"food", name:"공천포식당", ll:[33.2700,126.6330], d:"바닷가 앞 물회와 전복죽 맛집이에요."}
+  ]},
+  { name:"메르씨모나미", cat:"소품샵", area:"애월읍 애월리", ll:[33.4630,126.3110], near:[
+    {t:"play", name:"한담해안산책로", ll:[33.4600,126.3110], d:"1.2km 해안 산책로예요. 애월 노을 명소예요."},
+    {t:"play", name:"곽지해수욕장", ll:[33.4505,126.3045], d:"한담 산책로와 이어지는 에메랄드빛 해변이에요."},
+    {t:"food", name:"갈치바다 애월점", ll:[33.4610,126.3125], d:"한담해안산책로 앞의 오션뷰 갈치조림집이에요."}
+  ]},
+  { name:"베케", cat:"카페", area:"서귀포시 신효동", ll:[33.2690,126.6000], near:[
+    {t:"play", name:"쇠소깍", ll:[33.2520,126.6230], d:"민물과 바닷물이 만나는 계곡이에요. 투명카약이 유명해요."},
+    {t:"play", name:"서귀다원", ll:[33.2970,126.5870], d:"한라산을 배경으로 한 작은 녹차밭 찻집이에요."},
+    {t:"food", name:"서귀포매일올레시장", ll:[33.2500,126.5640], d:"회, 흑돼지 꼬치, 귤 등을 파는 서귀포 대표 시장이에요."}
+  ]},
+  { name:"무로이", cat:"카페", area:"안덕면 동광리", ll:[33.3050,126.3500], near:[
+    {t:"play", name:"오설록 티뮤지엄", ll:[33.3060,126.2895], d:"넓은 녹차밭과 녹차 디저트로 유명해요."},
+    {t:"play", name:"본태박물관", ll:[33.3003,126.3925], d:"안도 다다오가 설계한 건축이 볼거리인 박물관이에요."},
+    {t:"food", name:"춘심이네 본점", ll:[33.2565,126.3500], d:"통갈치구이와 조림으로 유명한 안덕 맛집이에요."}
+  ]},
+  { name:"블루보틀 제주 카페", cat:"카페", area:"구좌읍 송당리", ll:[33.4520,126.7790], near:[
+    {t:"play", name:"비자림", ll:[33.4900,126.8100], d:"천년 비자나무 숲이에요. 평탄한 길이라 산책하기 좋아요."},
+    {t:"play", name:"아부오름", ll:[33.4350,126.7680], d:"10분이면 올라 분화구 둘레를 걸을 수 있는 오름이에요."},
+    {t:"food", name:"스타벅스 더제주송당파크R", ll:[33.4605,126.7820], d:"제주에만 있는 메뉴와 정원 뷰로 유명한 매장이에요."}
+  ]},
+  { name:"제주도립김창열미술관", cat:"미술관", area:"한림읍 월림리 (저지)", ll:[33.3370,126.2650], near:[
+    {t:"food", name:"우호적무관심", ll:[33.3375,126.2660], d:"미술관 바로 옆의 유리창 정원 뷰 카페예요. 에그샌드위치와 당근주스가 인기예요."},
+    {t:"play", name:"제주현대미술관", ll:[33.3383,126.2675], d:"같은 저지문화예술인마을 안에 있어서 함께 관람하기 좋아요."},
+    {t:"play", name:"환상숲곶자왈공원", ll:[33.3290,126.2550], d:"숲 해설을 들으며 걷는 곶자왈 숲길이에요."}
+  ]}
+];
+
+const ICON = {fav:"⭐", food:"🍴", play:"🎡"};
+const LABEL = {food:"먹을거리", play:"놀거리"};
+const naver = n => "https://map.naver.com/p/search/" + encodeURIComponent("제주 " + n);
+
+const map = L.map("map",{zoomControl:true}).setView([33.38,126.55],10);
+L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{
+  maxZoom:19, subdomains:"abcd",
+  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+}).addTo(map);
+
+const layers = {fav:L.layerGroup().addTo(map), food:L.layerGroup().addTo(map), play:L.layerGroup().addTo(map), line:L.layerGroup().addTo(map)};
+const mk = (t)=>L.divIcon({className:"",html:`<div class="pin ${t}"><span>${ICON[t]}</span></div>`,iconSize:t==="fav"?[32,32]:[26,26],iconAnchor:t==="fav"?[16,32]:[13,26],popupAnchor:[0,-28]});
+const popup = (p,kind,parent)=>`<div class="pp-t">${p.name}</div><div class="pp-k">${kind}${parent?` · ${parent} 근처`:""}</div>${p.d?`<div class="pp-d">${p.d}</div>`:""}<a class="naver" href="${naver(p.name)}" target="_blank">네이버 지도에서 보기 →</a>`;
+
+const list = document.getElementById("list");
+const all = [];
+DATA.forEach(f=>{
+  const fm = L.marker(f.ll,{icon:mk("fav"),zIndexOffset:1000}).bindPopup(popup(f,`⭐ 내 즐겨찾기 · ${f.cat}`)).addTo(layers.fav);
+  all.push(f.ll);
+  const g = document.createElement("div"); g.className="group";
+  g.innerHTML = `<div class="gtitle"><span class="badge">즐겨찾기</span>${f.name}</div><div class="gaddr">${f.area} · ${f.cat}</div>`;
+  g.querySelector(".gtitle").onclick=()=>{map.flyTo(f.ll,13);fm.openPopup();};
+  f.near.forEach(n=>{
+    const m = L.marker(n.ll,{icon:mk(n.t)}).bindPopup(popup(n,`${ICON[n.t]} ${LABEL[n.t]}`,f.name)).addTo(layers[n.t]);
+    L.polyline([f.ll,n.ll],{color:n.t==="food"?"#f2a516":"#2f8fdb",weight:1.5,opacity:.55,dashArray:"4 5"}).addTo(layers.line);
+    all.push(n.ll);
+    const it = document.createElement("div"); it.className="item"; it.dataset.t=n.t;
+    it.innerHTML = `<div class="ic">${ICON[n.t]}</div><div style="flex:1"><div class="nm">${n.name}</div><div class="ds">${n.d}</div></div><a class="naver" href="${naver(n.name)}" target="_blank" onclick="event.stopPropagation()">N 지도</a>`;
+    it.onclick=()=>{map.flyTo(n.ll,14);m.openPopup();};
+    g.appendChild(it);
+  });
+  list.appendChild(g);
+});
+const fit=()=>{map.invalidateSize();map.fitBounds(all,{padding:[30,30]});};
+fit(); window.addEventListener("load",fit);
+
+document.querySelectorAll(".chip").forEach(c=>{
+  c.onclick=()=>{
+    const k=c.dataset.k; c.classList.toggle("off");
+    const on=!c.classList.contains("off");
+    on?map.addLayer(layers[k]):map.removeLayer(layers[k]);
+    if(k!=="fav") document.querySelectorAll(`.item[data-t="${k}"]`).forEach(e=>e.style.display=on?"":"none");
+  };
+});
+</script>
+</body>
+</html>
