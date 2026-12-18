@@ -94,7 +94,7 @@
   .card hr{border:0;border-top:1px solid rgba(255,255,255,.15);margin:18px 0 6px}
   .card .sub{font-size:11px;letter-spacing:.25em;opacity:.6;margin:12px 0 4px}
   .pick{display:flex;gap:12px;padding:12px 8px;border-radius:12px;cursor:pointer;transition:background .2s}
-  .pick:hover{background:rgba(255,255,255,.1)}
+  .pick:hover,.pick.on{background:rgba(255,255,255,.12)}
   .pick .d{flex:none;width:10px;height:10px;margin-top:6px;border-radius:50%;border:1.4px solid #fff}
   .pick .n{font-size:14.5px;font-weight:500}
   .pick .t{font-size:12.5px;opacity:.78;line-height:1.55;margin:3px 0 5px}
@@ -133,7 +133,7 @@
 <div class="hint" id="hint">하얀 점을 누르면 주변 추천이 펼쳐져요</div>
 
 <div class="filters">
-  <a class="chip plan" href="./itinerary.html">🗓 여행 일정 보기 →</a>
+  <a class="chip plan" href="./itinerary.html">여행 일정 보기 →</a>
   <div class="chip" data-k="food"><i style="background:var(--food)"></i>먹을거리</div>
   <div class="chip" data-k="play"><i style="background:var(--play)"></i>놀거리</div>
 </div>
@@ -344,13 +344,24 @@ function select(i){
     <div class="area">${f.area} · ${f.cat}</div>
     <a class="nv" href="${naver(f.full||f.name)}" target="_blank">네이버 지도에서 보기</a>
     <hr>${sec("food","먹을거리")}${sec("play","놀거리")}`;
-  body.querySelectorAll(".pick").forEach(p=>p.onclick=()=>{
-    const n=f.near.find(x=>x.name===p.dataset.n); const [x,y]=P(n.ll);
-    const w=vb[2]*.6,h=vb[3]*.6; tween([x-w/2+(innerWidth>760?w*(380/innerWidth)/2:0),y-h/2+(innerWidth>760?0:h*.22),w,h],700);
-  });
+  body.querySelectorAll(".pick").forEach(p=>p.onclick=()=>focusPlace(i,p.dataset.n));
   card.classList.add("open"); card.scrollTop=0;
   history.replaceState(null,"","#"+(i+1));
   document.getElementById("hint").style.opacity=0;
+}
+// 주변 장소 하나에 초점 맞추기
+function focusPlace(i,name){
+  const f=DATA[i], n=f.near.find(x=>x.name===name); if(!n) return;
+  if(cur!==i) select(i);
+  const fr=frame([f.ll,...f.near.map(x=>x.ll)].map(P),f), [x,y]=P(n.ll);
+  const w=fr[2]*.55, h=fr[3]*.55, m=isMobile();
+  tween([x-w/2+(m?0:w*(380/innerWidth)/2), y-h/2+(m?h*.27:0), w, h],750);
+  f.nodes.forEach(g=>g.classList.add("show"));
+  body.querySelectorAll(".pick").forEach(p=>{
+    const on=p.dataset.n===name; p.classList.toggle("on",on);
+    if(on) p.scrollIntoView({behavior:"smooth",block:"nearest"});
+  });
+  history.replaceState(null,"","#p="+encodeURIComponent(name));
 }
 function reset(){
   cur=-1; svg.classList.remove("dim"); card.classList.remove("open");
@@ -368,8 +379,20 @@ addEventListener("keydown",e=>{
 });
 addEventListener("resize",()=>{ HOME=homeBox(); if(cur>=0) select(cur); else {vb=[...HOME]; applyVB();} });
 vb=[...HOME]; applyVB();
-const hs=location.hash.slice(1), h=parseInt(hs), hi=DATA.findIndex(d=>d.name===decodeURIComponent(hs));
-if(h>=1&&h<=DATA.length) setTimeout(()=>select(h-1),400); else if(hi>=0) setTimeout(()=>select(hi),400);
+// 주소 해시: #3 (번호), #p=장소이름 (즐겨찾기·주변 장소)
+function openFromHash(){
+  const hs=decodeURIComponent(location.hash.slice(1));
+  if(hs.startsWith("p=")){
+    const name=hs.slice(2);
+    const gi=DATA.findIndex(d=>d.name===name||d.full===name);
+    if(gi>=0) return select(gi);
+    const ni=DATA.findIndex(d=>d.near.some(n=>n.name===name));
+    if(ni>=0) return focusPlace(ni,name);
+  }
+  const h=parseInt(hs); if(h>=1&&h<=DATA.length) select(h-1);
+}
+setTimeout(openFromHash,400);
+addEventListener("hashchange",openFromHash);
 
 document.querySelectorAll(".chip[data-k]").forEach(c=>c.onclick=()=>{
   c.classList.toggle("off"); svg.classList.toggle("hide-"+c.dataset.k, c.classList.contains("off"));
