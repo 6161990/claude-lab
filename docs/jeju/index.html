@@ -127,7 +127,7 @@
 <div class="bg"></div>
 <div class="shade"></div>
 
-<svg id="map" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid meet" aria-label="제주 여행 지도" class="tab-mine">
+<svg id="map" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid meet" aria-label="제주 여행 지도" class="tab-all">
   <path id="coast" class="coast" vector-effect="non-scaling-stroke"/>
   <g id="routes"></g>
   <g id="spokes"></g>
@@ -143,11 +143,6 @@
 
 <div class="topbar">
   <a class="plan glass" href="./itinerary.html">여행 일정 보기 →</a>
-  <div class="tabs glass" id="tabs">
-    <button data-t="mine" class="on">우리가 정한 곳</button>
-    <button data-t="near">근처 후보</button>
-    <button data-t="all">전체</button>
-  </div>
   <div class="legend glass" id="legend">
     <span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="#fff" stroke="#ffd36b" stroke-width="2.5"/></svg>꼭 가기</span>
     <span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="#fff"/></svg>우리가 고른 곳</span>
@@ -407,7 +402,7 @@ PLACES.filter(p=>p.tier==="must"||p.tier==="pick").forEach(p=>{
 // 화면 이동
 const isMobile=()=>innerWidth<=760;
 const homeBox=()=>isMobile()?[95,150,1420,700]:[0,0,1600,1000];
-let HOME=homeBox(), vb=[...HOME], anim, curTab="mine", cur=null;
+let HOME=homeBox(), vb=[...HOME], anim, curTab="all", cur=null;
 function applyVB(){
   svg.setAttribute("viewBox",vb.join(" "));
   const s=Math.min(svg.clientWidth/vb[2], svg.clientHeight/vb[3]);
@@ -501,7 +496,7 @@ function openDay(n){
 }
 function reset(){
   clearSel(); cur=null; card.classList.remove("open"); tween(HOME);
-  history.replaceState(null,"",location.pathname+(curTab!=="mine"?"#tab="+curTab:""));
+  history.replaceState(null,"",location.pathname);
 }
 svg.addEventListener("click",reset);
 document.getElementById("close").onclick=reset;
