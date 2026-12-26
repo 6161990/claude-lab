@@ -447,7 +447,7 @@ function clearSel(){
 }
 function nbItem(n,from){
   return `<div class="nb" data-n="${n.name}"><span class="d" style="background:var(--${n.cat})"></span>
-    <div><div class="n">${n.name}${n.est?" (추정)":""}</div><div class="m">${CAT[n.cat]} · ${km(from.ll,n.ll).toFixed(1)}km${n.fav?" · 즐겨찾기":""}</div></div></div>`;
+    <div><div class="n">${n.name}${n.est?" (추정)":""}</div><div class="m">${CAT[n.cat]} · ${km(from.ll,n.ll).toFixed(1)}km</div></div></div>`;
 }
 function openPlace(p){
   if(curCat) setCat(curCat);
@@ -465,7 +465,7 @@ function openPlace(p){
   tween(frame([p.xy,...(isMine(p)?nears:[]).map(n=>n.xy)]));
   const sched=(SCHED[p.name]||[]).map(s=>`<span>${s}</span>`).join("");
   body.innerHTML=`
-    <div><span class="badge ${p.tier}">${TIER[p.tier]}</span>${p.est?'<span class="badge est">위치 추정</span>':""}${p.fav?'<span class="badge near">네이버 즐겨찾기</span>':""}</div>
+    <div><span class="badge ${p.tier}">${TIER[p.tier]}</span>${p.est?'<span class="badge est">위치 추정</span>':""}</div>
     <h2>${p.full||p.name}</h2>
     <div class="area">${CAT[p.cat]} · ${p.area}</div>
     <div class="desc">${p.d||""}</div>
