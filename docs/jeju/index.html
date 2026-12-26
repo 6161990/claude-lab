@@ -143,11 +143,6 @@
 
 <div class="topbar">
   <a class="plan glass" href="./itinerary.html">여행 일정 보기 →</a>
-  <div class="legend glass" id="legend">
-    <span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="#fff" stroke="#ffd36b" stroke-width="2.5"/></svg>꼭 가기</span>
-    <span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="#fff"/></svg>우리가 고른 곳</span>
-    <span><svg width="14" height="14"><circle cx="7" cy="7" r="4" fill="#9fd8ff" stroke="#fff" stroke-width="1.3"/></svg>근처 후보</span>
-  </div>
   <div class="cats" id="cats"></div>
 </div>
 
@@ -329,7 +324,7 @@ function smooth(pts,closed,ten=6){
 const svg=document.getElementById("map");
 document.getElementById("coast").setAttribute("d",smooth(COAST.map(P),true));
 const counts={must:0,pick:0,near:0}; PLACES.forEach(p=>counts[p.tier]!=null&&counts[p.tier]++);
-document.getElementById("meta").textContent=`꼭 가기 ${counts.must} · 고른 곳 ${counts.pick} · 근처 후보 ${counts.near}`;
+document.getElementById("meta").textContent="12.30 — 1.1 · 2박 3일";
 
 // 일정 경로
 const gR=document.getElementById("routes"), firstVisit=!sessionStorage.getItem("jejuSeen2");
@@ -395,7 +390,7 @@ DAYS.forEach(d=>{
 });
 course.appendChild(Object.assign(document.createElement("span"),{className:"sep"}));
 PLACES.filter(p=>p.tier==="must"||p.tier==="pick").forEach(p=>{
-  const b=document.createElement("button"); b.className="glass"; b.textContent=(p.tier==="must"?"★ ":"")+p.name;
+  const b=document.createElement("button"); b.className="glass"; b.textContent=p.name;
   b.onclick=()=>openPlace(p); p.btn=b; course.appendChild(b);
 });
 
@@ -465,7 +460,7 @@ function openPlace(p){
   tween(frame([p.xy,...(isMine(p)?nears:[]).map(n=>n.xy)]));
   const sched=(SCHED[p.name]||[]).map(s=>`<span>${s}</span>`).join("");
   body.innerHTML=`
-    <div><span class="badge ${p.tier}">${TIER[p.tier]}</span>${p.est?'<span class="badge est">위치 추정</span>':""}</div>
+    ${p.est?'<div><span class="badge est">위치 추정</span></div>':""}
     <h2>${p.full||p.name}</h2>
     <div class="area">${CAT[p.cat]} · ${p.area}</div>
     <div class="desc">${p.d||""}</div>
@@ -488,7 +483,7 @@ function openDay(n){
     <h2>${["","공항에서 서쪽을 돌아 서귀포로","새벽 선상낚시와 마지막 노을","동백길 따라 북쪽으로, 공항"][n]}</h2>
     <div class="area">순서대로 이동해요</div>
     ${d.stops.map((s,i)=>{const p=byName[s];const t=(SCHED[s]||[]).find(x=>x.startsWith(n+"일차"))||"";
-      return `<div class="nb" data-n="${s}"><span class="d" style="background:${p.tier==="near"?`var(--${p.cat})`:"#fff"}"></span><div><div class="n">${i+1}. ${s}</div><div class="m">${t.replace(n+"일차 ","")} · ${TIER[p.tier]}</div></div></div>`;}).join("")}
+      return `<div class="nb" data-n="${s}"><span class="d" style="background:${p.tier==="near"?`var(--${p.cat})`:"#fff"}"></span><div><div class="n">${i+1}. ${s}</div><div class="m">${t.replace(n+"일차 ","")||CAT[p.cat]}</div></div></div>`;}).join("")}
     <a class="nv" href="./itinerary.html">자세한 일정 보기 →</a>`;
   body.querySelectorAll(".nb").forEach(e=>e.onclick=()=>openPlace(byName[e.dataset.n]));
   card.classList.add("open"); card.scrollTop=0;
