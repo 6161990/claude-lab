@@ -28,12 +28,9 @@
   .pt .pop{transition:transform .2s}
   .pt:hover .pop{transform:scale(1.2)}
   .pt text{fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:3px;pointer-events:none}
-  /* 꼭 가기: 금색 링이 있는 큰 흰 점 */
-  .pt.must circle.dot{fill:#fff;stroke:#ffd36b;stroke-width:3}
-  .pt.must text{font-size:17px;font-weight:700}
-  /* 우리가 고른 곳: 흰 점 */
-  .pt.pick circle.dot{fill:#fff}
-  .pt.pick text{font-size:15px;font-weight:500}
+  /* 일정 장소: 흰 점 (꼭 가기와 고른 곳을 구분하지 않음) */
+  .pt.must circle.dot,.pt.pick circle.dot{fill:#fff}
+  .pt.must text,.pt.pick text{font-size:15px;font-weight:500}
   /* 숙소·공항 */
   .pt.base circle.dot{fill:#1f2a36;stroke:#fff;stroke-width:2}
   .pt.base text{font-size:13px;font-weight:500;opacity:.9}
@@ -345,7 +342,7 @@ PLACES.forEach(p=>{
   const [x,y]=P(p.ll); p.xy=[x,y];
   const g=el("g",{class:`pt ${p.tier} ${p.cat}`,transform:`translate(${x},${y})`},isMine(p)?gM:gN);
   const sc=el("g",{class:"sc"},g);
-  const r={must:9.5,pick:7.5,base:6.5,near:4.6}[p.tier];
+  const r={must:7.5,pick:7.5,base:6.5,near:4.6}[p.tier];
   el("circle",{r:r+1,class:"ring"},sc);
   const pop=el("g",{class:"pop"},sc);
   const c=el("circle",{r,class:"dot"},pop);
@@ -466,7 +463,7 @@ function openPlace(p){
     <div class="desc">${p.d||""}</div>
     ${sched?`<div class="sched">${sched}</div>`:""}
     ${p.tier!=="base"?`<a class="nv" href="${naver(p.full||p.name)}" target="_blank">네이버 지도에서 보기</a>`:""}
-    ${nears.length?`<hr><div class="sub">${isMine(p)?"근처 갈만한 곳":"가까운 정한 곳"}</div>${nears.map(n=>nbItem(n,p)).join("")}`:""}`;
+    ${nears.length?`<hr><div class="sub">${isMine(p)?"근처 갈만한 곳":"가까운 일정 장소"}</div>${nears.map(n=>nbItem(n,p)).join("")}`:""}`;
   body.querySelectorAll(".nb").forEach(e=>e.onclick=()=>openPlace(byName[e.dataset.n]));
   card.classList.add("open"); card.scrollTop=0;
   history.replaceState(null,"","#p="+encodeURIComponent(p.name));
